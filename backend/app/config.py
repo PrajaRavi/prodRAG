@@ -6,6 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from google.genai.errors import APIError,ServerError
 # from google.genai.
 from langchain_nomic import NomicEmbeddings
+from langchain_openai import ChatOpenAI
 # from langchain_ollama import ChatOllama
 # Load environment variables
 load_dotenv()
@@ -111,6 +112,12 @@ class LLMs:
         fallbacks=[GROQ_FALLBACK_LLM],
         exceptions_to_handle=(GroqRateLimitError,APIConnectionError,InternalServerError)
     )
+    DECESION_1 = ChatOpenAI(
+    model="liquid/lfm-3-1.7b:free",
+    openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+    openai_api_base="https://openrouter.ai/api/v1",
+    temperature=0,
+)
     PRIMARY_GEMINI_LLM=ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
     api_key=settings.GEMINI_API_KEY,
@@ -140,6 +147,14 @@ class LLMs:
         exceptions_to_handle=(APIError,ServerError)
 
     )
+    DECESION_MODEL=ChatGroq(
+    model="openai/gpt-oss-20b",
+    api_key=settings.GROQ_FALLBACK_API_KEY,
+    max_tokens=None,
+    timeout=None,
+    max_retries=2,
+    reasoning_effort="low",
+)
     # phi_llm=ChatOllama(
     #     model="phi4-mini:3.8b",
     #     temperature=0.4

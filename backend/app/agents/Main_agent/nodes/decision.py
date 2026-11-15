@@ -73,7 +73,7 @@ async def rag_decision_node(
     else:
         # global decision_llm
         print("using RaviPraj groq llm")
-        decision_llm = llms.PRIMARY_GROQ_LLM.with_structured_output(RAGDecision,method="function_calling")
+        decision_llm = llms.DECESION_1.with_structured_output(RAGDecision,method="function_calling")
 
 
     # --------------------------------------------------------
