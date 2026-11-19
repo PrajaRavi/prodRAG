@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Home } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Home, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 
@@ -25,10 +27,7 @@ const directionMap: Record<string, Direction> = {
   ArrowRight: "RIGHT",
 };
 
-const isOpposite = (
-  current: Direction,
-  next: Direction
-): boolean => {
+const isOpposite = (current: Direction, next: Direction): boolean => {
   return (
     (current === "UP" && next === "DOWN") ||
     (current === "DOWN" && next === "UP") ||
@@ -39,17 +38,12 @@ const isOpposite = (
 
 const getRandomFood = (snake: Point[]): Point => {
   let food: Point;
-
   do {
     food = {
       x: Math.floor(Math.random() * BOARD_SIZE),
       y: Math.floor(Math.random() * BOARD_SIZE),
     };
-  } while (
-    snake.some(
-      (part) => part.x === food.x && part.y === food.y
-    )
-  );
+  } while (snake.some((part) => part.x === food.x && part.y === food.y));
 
   return food;
 };
@@ -59,8 +53,7 @@ export default function NotFound() {
 
   const [snake, setSnake] = useState<Point[]>(INITIAL_SNAKE);
   const [food, setFood] = useState<Point>(INITIAL_FOOD);
-  const [_, setDirection] =
-    useState<Direction>("RIGHT");
+  const [, setDirection] = useState<Direction>("RIGHT");
 
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
@@ -68,30 +61,22 @@ export default function NotFound() {
   const directionRef = useRef<Direction>("RIGHT");
   const gameOverRef = useRef(false);
 
-  const changeDirection = useCallback(
-    (nextDirection: Direction) => {
-      if (gameOverRef.current) return;
-
-      const currentDirection = directionRef.current;
-
-      if (isOpposite(currentDirection, nextDirection)) {
-        return;
-      }
-
-      directionRef.current = nextDirection;
-      setDirection(nextDirection);
-    },
-    []
-  );
+  const changeDirection = useCallback((nextDirection: Direction) => {
+    if (gameOverRef.current) return;
+    const currentDirection = directionRef.current;
+    if (isOpposite(currentDirection, nextDirection)) {
+      return;
+    }
+    directionRef.current = nextDirection;
+    setDirection(nextDirection);
+  }, []);
 
   const resetGame = () => {
     const initialSnake = [...INITIAL_SNAKE];
-
     setSnake(initialSnake);
     setFood(INITIAL_FOOD);
     setScore(0);
     setGameOver(false);
-
     gameOverRef.current = false;
     directionRef.current = "RIGHT";
     setDirection("RIGHT");
@@ -100,7 +85,6 @@ export default function NotFound() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const nextDirection = directionMap[event.key];
-
       if (!nextDirection) return;
 
       event.preventDefault();
@@ -108,7 +92,6 @@ export default function NotFound() {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
@@ -125,22 +108,18 @@ export default function NotFound() {
 
         const head = currentSnake[0];
         const currentDirection = directionRef.current;
-
         const newHead = { ...head };
 
         switch (currentDirection) {
           case "UP":
             newHead.y -= 1;
             break;
-
           case "DOWN":
             newHead.y += 1;
             break;
-
           case "LEFT":
             newHead.x -= 1;
             break;
-
           case "RIGHT":
             newHead.x += 1;
             break;
@@ -159,36 +138,22 @@ export default function NotFound() {
         }
 
         // Self collision
-        if (
-          currentSnake.some(
-            (part) =>
-              part.x === newHead.x &&
-              part.y === newHead.y
-          )
-        ) {
+        if (currentSnake.some((part) => part.x === newHead.x && part.y === newHead.y)) {
           gameOverRef.current = true;
           setGameOver(true);
           return currentSnake;
         }
 
-        const ateFood =
-          newHead.x === food.x &&
-          newHead.y === food.y;
-
-        const nextSnake = [
-          newHead,
-          ...currentSnake,
-        ];
+        const ateFood = newHead.x === food.x && newHead.y === food.y;
+        const nextSnake = [newHead, ...currentSnake];
 
         if (ateFood) {
-          setScore((previous) => previous + 1);
+          setScore((prev) => prev + 1);
           setFood(getRandomFood(nextSnake));
-
           return nextSnake;
         }
 
         nextSnake.pop();
-
         return nextSnake;
       });
     }, 120);
@@ -199,97 +164,83 @@ export default function NotFound() {
   }, [food, gameOver]);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-slate-950 text-white">
+    <main className="min-h-screen overflow-hidden bg-zinc-950 text-zinc-100 antialiased selection:bg-zinc-800 selection:text-zinc-100">
       {/* Background */}
       <div className="pointer-events-none fixed inset-0">
-        <div className="absolute left-1/2 -top-50 h-112.5 w-112.5 -translate-x-1/2 rounded-full bg-blue-600/10 blur-[130px]" />
-
-<div className="absolute -right-25 -bottom-37.5 h-87.5 w-87.5 rounded-full bg-purple-600/10 blur-[120px]" />
+        <div className="absolute left-1/2 -top-40 h-96 w-96 -translate-x-1/2 rounded-full bg-zinc-800/20 blur-[130px]" />
+        <div className="absolute -right-20 -bottom-40 h-96 w-96 rounded-full bg-zinc-700/10 blur-[120px]" />
       </div>
 
-      <div className="relative z-10 mx-auto pt-20 flex min-h-screen w-full max-w-5xl flex-col px-4 py-5 sm:px-6">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-4xl flex-col px-4 py-8 sm:px-6">
         {/* Home link */}
         <div className="flex items-center">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => navigate("/")}
-           className="group flex items-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm text-slate-400 backdrop-blur-xl transition-all duration-300 hover:border-blue-500/30 hover:bg-white/6 hover:text-white"
+            className="gap-2 border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 shadow-sm"
           >
-            <ArrowLeft
-              size={16}
-              className="transition-transform duration-300 group-hover:-translate-x-1"
-            />
-
+            <ArrowLeft size={15} />
             <span>Back to Home</span>
-
-            <Home
-              size={15}
-              className="ml-1 text-blue-400"
-            />
-          </button>
+            <Home size={14} className="text-zinc-400 ml-0.5" />
+          </Button>
         </div>
 
-        {/* Main */}
-        <div className="flex flex-1 flex-col items-center justify-center py-8">
-          {/* 404 */}
-          <div className="mb-3 text-center">
-            <h1 className="text-6xl font-black tracking-tight sm:text-7xl md:text-8xl">
-              <span className="bg-linear-to-r from-blue-400 via-cyan-400 to-purple-500 bg-clip-text text-transparent">
+        {/* Main Content */}
+        <div className="flex flex-1 flex-col items-center justify-center py-6">
+          <div className="mb-4 text-center space-y-2">
+            <h1 className="text-7xl font-black tracking-tight text-zinc-100 sm:text-8xl">
+              <span className="bg-gradient-to-r from-zinc-200 via-zinc-400 to-zinc-600 bg-clip-text text-transparent">
                 404
               </span>
             </h1>
 
-            <h2 className="mt-2 text-xl font-semibold sm:text-2xl">
-              Looks like this page got lost.
+            <h2 className="text-xl font-semibold text-zinc-200 sm:text-2xl">
+              Page Not Found
             </h2>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-              Help the snake find its way. Use the arrow keys
-              or the controls below.
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-zinc-400">
+              While you are here, navigate the snake back home using the arrow keys or controls.
             </p>
           </div>
 
-          {/* Game container */}
-          <div className="mt-7 w-full max-w-155">
+          {/* Game Card */}
+          <div className="w-full max-w-md space-y-3">
             {/* Score bar */}
-            <div className="mb-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/2.5 px-4 py-3 backdrop-blur-xl">
+            <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-2.5 backdrop-blur">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-slate-600">
-                  Snake.exe
+                <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                  Game
                 </p>
-
-                <p className="mt-0.5 text-sm font-medium text-slate-300">
-                  Find your way home
+                <p className="text-xs font-semibold text-zinc-200">
+                  Snake.exe
                 </p>
               </div>
 
               <div className="text-right">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-slate-600">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
                   Score
                 </p>
-
-                <p className="text-lg font-bold text-blue-400">
+                <Badge variant="outline" className="border-zinc-700 bg-zinc-800 px-2 font-mono text-xs font-bold text-zinc-100">
                   {score.toString().padStart(2, "0")}
-                </p>
+                </Badge>
               </div>
             </div>
 
             {/* Board */}
-            <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-2 shadow-2xl shadow-blue-950/20 backdrop-blur-xl sm:p-3">
-              {/* Grid */}
+            <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/90 p-2 shadow-2xl backdrop-blur sm:p-3">
               <div
-                className="relative grid h-full w-full overflow-hidden rounded-xl bg-slate-950"
+                className="relative grid h-full w-full overflow-hidden rounded-xl bg-zinc-950 border border-zinc-900"
                 style={{
                   gridTemplateColumns: `repeat(${BOARD_SIZE}, 1fr)`,
                   gridTemplateRows: `repeat(${BOARD_SIZE}, 1fr)`,
                 }}
               >
                 {/* Grid cells */}
-                {Array.from({
-                  length: BOARD_SIZE * BOARD_SIZE,
-                }).map((_, index) => (
+                {Array.from({ length: BOARD_SIZE * BOARD_SIZE }).map((_, index) => (
                   <div
                     key={index}
-                    className="border-[0.5px] border-white/2.5"
+                    className="border-[0.5px] border-zinc-900/40"
                   />
                 ))}
 
@@ -303,7 +254,7 @@ export default function NotFound() {
                     top: `${(food.y * 100) / BOARD_SIZE}%`,
                   }}
                 >
-                  <div className="h-[55%] w-[55%] animate-pulse rounded-full bg-purple-400 shadow-[0_0_18px_rgba(192,132,252,0.9)]" />
+                  <div className="h-[60%] w-[60%] animate-pulse rounded-full bg-zinc-100 shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
                 </div>
 
                 {/* Snake */}
@@ -320,39 +271,33 @@ export default function NotFound() {
                   >
                     <div
                       className={[
-                        "h-[72%] w-[72%] rounded-[5px] transition-all duration-75",
+                        "h-[75%] w-[75%] rounded-[4px] transition-all duration-75",
                         index === 0
-                          ? "bg-blue-400 shadow-[0_0_14px_rgba(96,165,250,0.9)]"
-                          : "bg-blue-500/70",
+                          ? "bg-zinc-100 shadow-[0_0_10px_rgba(255,255,255,0.6)]"
+                          : "bg-zinc-400",
                       ].join(" ")}
-                    >
-                      {index === 0 && (
-                        <div className="flex h-full items-center justify-center">
-                          <div className="h-[25%] w-[25%] rounded-full bg-white" />
-                        </div>
-                      )}
-                    </div>
+                    />
                   </div>
                 ))}
 
-                {/* Game over */}
+                {/* Game over overlay */}
                 {gameOver && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm">
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-white">
+                  <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm">
+                    <div className="text-center space-y-2">
+                      <p className="text-xl font-bold text-zinc-100">
                         Game Over
                       </p>
-
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="text-xs text-zinc-400">
                         You scored {score}
                       </p>
-
-                      <button
+                      <Button
+                        size="sm"
                         onClick={resetGame}
-                        className="mt-4 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400"
+                        className="gap-1.5 shadow-sm mt-2"
                       >
-                        Try Again
-                      </button>
+                        <RotateCcw size={14} />
+                        <span>Play Again</span>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -360,82 +305,56 @@ export default function NotFound() {
             </div>
 
             {/* Controls */}
-            <div className="mt-5 flex flex-col items-center gap-2">
-              {/* Up */}
-              <ControlButton
-                direction="UP"
+            <div className="flex flex-col items-center gap-1.5 pt-2">
+              <Button
+                variant="outline"
+                size="icon"
                 onClick={() => changeDirection("UP")}
+                className="h-9 w-9 border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                aria-label="Move up"
               >
-                <ArrowUp size={19} />
-              </ControlButton>
+                <ArrowUp size={16} />
+              </Button>
 
-              <div className="flex gap-2">
-                <ControlButton
-                  direction="LEFT"
-                  onClick={() =>
-                    changeDirection("LEFT")
-                  }
+              <div className="flex gap-1.5">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => changeDirection("LEFT")}
+                  className="h-9 w-9 border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                  aria-label="Move left"
                 >
-                  <ArrowLeft size={19} />
-                </ControlButton>
+                  <ArrowLeft size={16} />
+                </Button>
 
-                <ControlButton
-                  direction="DOWN"
-                  onClick={() =>
-                    changeDirection("DOWN")
-                  }
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => changeDirection("DOWN")}
+                  className="h-9 w-9 border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                  aria-label="Move down"
                 >
-                  <ArrowDown size={19} />
-                </ControlButton>
+                  <ArrowDown size={16} />
+                </Button>
 
-                <ControlButton
-                  direction="RIGHT"
-                  onClick={() =>
-                    changeDirection("RIGHT")
-                  }
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => changeDirection("RIGHT")}
+                  className="h-9 w-9 border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                  aria-label="Move right"
                 >
-                  <ArrowRight size={19} />
-                </ControlButton>
+                  <ArrowRight size={16} />
+                </Button>
               </div>
-            </div>
 
-            {/* Hint */}
-            <p className="mt-5 text-center text-[11px] text-slate-600">
-              Use ↑ ↓ ← → on desktop
-            </p>
+              <p className="text-center text-[10px] text-zinc-500 font-mono pt-1">
+                Use ↑ ↓ ← → on desktop
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </main>
-  );
-}
-
-interface ControlButtonProps {
-  direction: Direction;
-  onClick: () => void;
-  children: React.ReactNode;
-}
-
-function ControlButton({
-  direction,
-  onClick,
-  children,
-}: ControlButtonProps) {
-  const isActive = direction === "RIGHT";
-
-  return (
-    <button
-      type="button"
-      aria-label={`Move ${direction.toLowerCase()}`}
-      onClick={onClick}
-      className={[
-        "flex h-12 w-12 touch-manipulation  items-center justify-center rounded-xl border transition-all duration-200 active:scale-90 sm:h-11 sm:w-11",
-        isActive
-          ? "border-blue-500/30 bg-blue-500/10 text-blue-400"
-          : "border-white/10 bg-white/[0.035] text-slate-400 hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-400",
-      ].join(" ")}
-    >
-      {children}
-    </button>
   );
 }

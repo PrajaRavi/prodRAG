@@ -1,33 +1,23 @@
-import type { InputHTMLAttributes } from "react";
+import * as React from "react"
 
-interface InputProps
-  extends InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
-}
+import { cn } from "@/lib/utils"
 
-export default function Input({
-  label,
-  className = "",
-  ...props
-}: InputProps) {
-  return (
-    <div className="w-full">
-      {label && (
-        <label className="mb-2 block text-sm font-medium text-slate-300">
-          {label}
-        </label>
-      )}
-
+const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
+  ({ className, type, ...props }, ref) => {
+    return (
       <input
-        className={`w-full rounded-xl border border-white/10
-          bg-white/5 px-4 py-3 text-sm text-white
-          outline-none placeholder:text-slate-500
-          transition-all duration-200
-          focus:border-blue-500/70 focus:bg-white/[0.07]
-          focus:ring-2 focus:ring-blue-500/10
-          ${className}`}
+        type={type}
+        className={cn(
+          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+          className
+        )}
+        ref={ref}
         {...props}
       />
-    </div>
-  );
-}
+    )
+  }
+)
+Input.displayName = "Input"
+
+export default Input
+export { Input }

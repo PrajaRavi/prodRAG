@@ -1,18 +1,17 @@
-
 interface CircularLoaderProps {
   /** Progress percentage (0 - 100). If omitted, displays an indeterminate spinning animation. */
   progress?: number;
   /** Stroke width in pixels relative to SVG viewBox (default: 8) */
   strokeWidth?: number;
   className?: string;
-  color?:string
+  color?: string;
 }
 
 export function CircularLoader({
   progress,
   strokeWidth = 8,
   className = "",
-  color="#4E9DF8"
+  color = "#f4f4f5",
 }: CircularLoaderProps) {
   const isDeterminate = typeof progress === "number";
   const normalizedProgress = isDeterminate
@@ -60,3 +59,5 @@ export function CircularLoader({
     </div>
   );
 }
+
+export default CircularLoader;

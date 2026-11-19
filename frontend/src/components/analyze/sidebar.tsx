@@ -1,32 +1,24 @@
-import { LogOut, UserCircle, X } from "lucide-react";
-
-import type {
-  ApiKeys,
-  Conversation,
-  User,
-} from "../../types";
-
-import ApiKeysComponent from "./Apikey"
-import ConversationList from "./conversationList"
+import { LogOut, X, BrainCircuit } from "lucide-react";
+import type { ApiKeys, Conversation, User } from "../../types";
+import ApiKeysComponent from "./Apikey";
+import ConversationList from "./conversationList";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 
 interface Props {
   user: User;
   apiKeys: ApiKeys;
   conversations: Conversation[];
-  onApiKeyChange: (
-    key: keyof ApiKeys,
-    value: string
-  ) => void;
+  onApiKeyChange: (key: keyof ApiKeys, value: string) => void;
   onDeleteConversation: (id: string) => void;
   onLogout: () => void;
   onClose?: () => void;
-  VectorDeleteSignal:boolean
-  ConversationHistorySignal:boolean
-  handleShowMoreConversationHistory:()=>Promise<void>
-  ConfigureAPIkey:()=>Promise<void>;
-  ConfigAPiKeySignal:boolean
-  
-   
+  VectorDeleteSignal: boolean;
+  ConversationHistorySignal: boolean;
+  handleShowMoreConversationHistory: () => Promise<void>;
+  ConfigureAPIkey: () => Promise<void>;
+  ConfigAPiKeySignal: boolean;
 }
 
 export default function Sidebar({
@@ -41,72 +33,101 @@ export default function Sidebar({
   ConversationHistorySignal,
   handleShowMoreConversationHistory,
   ConfigureAPIkey,
-  ConfigAPiKeySignal
+  ConfigAPiKeySignal,
 }: Props) {
-  return (
-    <aside className="flex h-full w-full flex-col border-r border-white/10 bg-slate-950">
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
-        <div>
-          <p className="text-sm font-semibold text-white">
-            RAG Workspace
-          </p>
+  const getInitials = (name?: string) => {
+    if (!name) return "U";
+    return name
+      .split(" ")
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
 
-          <p className="text-xs text-slate-600">
-            Document assistant
-          </p>
+  return (
+    <aside className="flex h-full w-full flex-col border-r border-zinc-800/80 bg-zinc-950 text-zinc-100">
+      {/* Workspace Header */}
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-zinc-800/80 px-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700/60 bg-zinc-900 text-zinc-100 shadow-sm">
+            <BrainCircuit size={17} />
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-semibold text-zinc-100">
+                RAGFlow
+              </span>
+              <Badge variant="outline" className="border-zinc-800 bg-zinc-900 text-[9px] text-zinc-400 font-mono py-0 h-4">
+                Pro
+              </Badge>
+            </div>
+            <p className="text-[11px] text-zinc-500">
+              Document Assistant
+            </p>
+          </div>
         </div>
 
         {onClose && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-white/5 hover:text-white lg:hidden"
+            className="h-8 w-8 text-zinc-400 hover:text-zinc-100 lg:hidden"
           >
-            <X size={19} />
-          </button>
+            <X size={16} />
+          </Button>
         )}
       </div>
 
-      {(Number(user?.count)>1) && <ApiKeysComponent
-      ConfigAPiKeySignal={ConfigAPiKeySignal}
-      ConfigureAPIkey={ConfigureAPIkey}
-        pinecone={apiKeys.pinecone}
-        groq={apiKeys.groq}
-        gemini={apiKeys.gemini}
-        onChange={onApiKeyChange}
-      />}
+      {/* API Key Configuration Component */}
+      {Number(user?.count) > 1 && (
+        <ApiKeysComponent
+          ConfigAPiKeySignal={ConfigAPiKeySignal}
+          ConfigureAPIkey={ConfigureAPIkey}
+          pinecone={apiKeys.pinecone}
+          groq={apiKeys.groq}
+          gemini={apiKeys.gemini}
+          onChange={onApiKeyChange}
+        />
+      )}
 
+      {/* Conversation List */}
       <ConversationList
-      handleShowMoreConversationHistory={handleShowMoreConversationHistory}
-      ConversationHistorySignal={ConversationHistorySignal}
-      VectorDeleteSignal={VectorDeleteSignal}
+        handleShowMoreConversationHistory={handleShowMoreConversationHistory}
+        ConversationHistorySignal={ConversationHistorySignal}
+        VectorDeleteSignal={VectorDeleteSignal}
         conversations={conversations}
         onDelete={onDeleteConversation}
       />
 
-      <div className="border-t border-white/10 p-3">
-        <div className="flex items-center gap-3 rounded-xl p-3">
-          <UserCircle
-            size={34}
-            className="shrink-0 text-slate-500"
-          />
+      {/* User Profile Footer */}
+      <div className="border-t border-zinc-800/80 p-3 bg-zinc-950/80">
+        <div className="flex items-center gap-3 rounded-lg border border-zinc-800/60 bg-zinc-900/60 p-2.5 shadow-sm">
+          <Avatar className="h-9 w-9 border border-zinc-700/80 bg-zinc-800">
+            <AvatarFallback className="text-xs font-semibold text-zinc-200 bg-zinc-800">
+              {getInitials(user?.name)}
+            </AvatarFallback>
+          </Avatar>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-200">
-              {user.name}
+            <p className="truncate text-xs font-medium text-zinc-200">
+              {user.name || "Anonymous User"}
             </p>
-
-            <p className="truncate text-xs text-slate-600">
-              {user.email}
+            <p className="truncate text-[10px] text-zinc-500">
+              {user.email || "user@example.com"}
             </p>
           </div>
 
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onLogout}
-            className="rounded-lg p-2  transition bg-red-500/10 text-red-400"
-            title="Logout"
+            title="Log out"
+            className="h-8 w-8 text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
           >
-            <LogOut size={17} />
-          </button>
+            <LogOut size={15} />
+          </Button>
         </div>
       </div>
     </aside>

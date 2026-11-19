@@ -443,10 +443,10 @@ async def stream_document_status(doc_id: str):
             # 1. REHYDRATION GUARD:
             # Check if processing already completed before subscriber connected
             cached_status = await async_redis.get(f"doc_status_state:{doc_id}")
-            print("="*10)
-            print("cached status")
-            print(cached_status)
-            print("="*10)
+            # print("="*10)
+            # print("cached status")
+            # print(cached_status)
+            # print("="*10)
             
             if cached_status:
                 try:
@@ -472,8 +472,8 @@ async def stream_document_status(doc_id: str):
                     break
 
                 message = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
-                print("="*10)
-                print("message",message)
+                # print("="*10)
+                # print("message",message)
                 
                 if message and message.get("type") == "message":
                     raw_data = message.get("data")

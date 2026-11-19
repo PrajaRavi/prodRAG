@@ -1,126 +1,148 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { BrainCircuit, ArrowRight, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import {toast} from "react-toastify"
-import Input from "../components/ui/Input";
-import Button from "../components/ui/button"
+import { useNavigate, Link } from "react-router-dom";
+import { toast } from "react-toastify";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { supabase } from "../utils/supabase";
 import { localUsre } from "../utils/const";
 import { useUser } from "../context/Global";
 
 export default function Login() {
   const navigate = useNavigate();
-
   const [password, setpassword] = useState("");
-  const {setIsLogin}=useUser()
+  const { setIsLogin } = useUser();
   const [email, setEmail] = useState("");
-let [Flag,setFlag]=useState(false)
-  
-  const handleLogin = async (e:any) => {
-    try{
-setFlag(true)
-    e.preventDefault();
-    if (!password.trim() || !email.trim()) return;
+  const [Flag, setFlag] = useState(false);
 
+  const handleLogin = async (e: FormEvent) => {
+    try {
+      e.preventDefault();
+      if (!password.trim() || !email.trim()) return;
 
-  
-    
-    let {data,error}:{data:any,error:any}=await supabase.from("users").select("*")
-                          .eq('email', email) // Filters where the email column matches
-                           // Optional: Returns a single object instead of an array of objects
-  console.log(data)//->array-->empty
-  if(data?.length==0){
-    toast.error("You have not created an account please create an account first")
-    navigate("/signup")
-  }
-  else if(error){
-    console.log(error)
-    toast.error("signin failed")
-  }
-  else{
-    if(data[0].email){
-      if(data[0].password==password){
-        localStorage.setItem(localUsre,email)
-        setIsLogin(true)
-        
-        navigate("/analyze");
-}
-else{
-  toast.warn("invalid credentials")
-}
-      // toast.warn("this emal alre")
+      setFlag(true);
+
+      const { data, error }: { data: any; error: any } = await supabase
+        .from("users")
+        .select("*")
+        .eq("email", email);
+
+      console.log(data);
+
+      if (data?.length === 0) {
+        toast.error("You have not created an account. Please create an account first");
+        navigate("/signup");
+      } else if (error) {
+        console.log(error);
+        toast.error("Sign in failed");
+      } else {
+        if (data[0].email) {
+          if (data[0].password === password) {
+            localStorage.setItem(localUsre, email);
+            setIsLogin(true);
+            navigate("/analyze");
+          } else {
+            toast.warn("Invalid credentials");
+          }
+        }
+      }
+      console.log(error);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setFlag(false);
     }
-    
-  }
-  console.log(error)//->null-->null
-    }
-  catch(err){
-    console.log(err)
-  }
-  finally{
-    setFlag(false)
-  }
-  
   };
 
   return (
-    // <div className="">
-
-    // <ChatGPTPromptBox/>
-    // </div>
-    <main className="flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-5">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-zinc-950 px-4 py-12 selection:bg-zinc-800 selection:text-zinc-100 sm:px-6">
       {/* Background decoration */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/4 top-1/4 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-violet-600/10 blur-3xl" />
+        <div className="absolute left-1/3 top-1/4 h-80 w-80 rounded-full bg-zinc-800/20 blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/3 h-80 w-80 rounded-full bg-zinc-700/10 blur-3xl" />
       </div>
 
-      <div
-        className="relative w-full max-w-md animate-[fadeIn_0.5s_ease-out]
-        rounded-2xl border border-white/10 bg-white/3
-        p-7 shadow-2xl backdrop-blur-xl sm:p-9"
-      >
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10">
-            <BrainCircuit className="text-blue-400" size={28} />
-          </div>
+      <div className="relative w-full max-w-md">
+        <Card className="border-zinc-800/90 bg-zinc-900/60 shadow-2xl backdrop-blur-xl">
+          <CardHeader className="space-y-3 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-700/60 bg-zinc-800/80 text-zinc-100 shadow-sm">
+              <BrainCircuit size={24} />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-bold tracking-tight text-zinc-100">
+                Welcome back
+              </CardTitle>
+              <CardDescription className="mt-1 text-sm text-zinc-400">
+                Enter your credentials to access your RAG workspace
+              </CardDescription>
+            </div>
+          </CardHeader>
 
-          <h1 className="text-2xl font-semibold text-white">
-            Welcome back
-          </h1>
+          <form onSubmit={handleLogin}>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-xs font-medium text-zinc-300">
+                  Email
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="border-zinc-800 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-600 focus-visible:border-zinc-600 focus-visible:ring-zinc-700"
+                  required
+                />
+              </div>
 
-          <p className="mt-2 text-sm text-slate-400">
-            Enter your details to access your RAG workspace.
-          </p>
-        </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-xs font-medium text-zinc-300">
+                    Password
+                  </Label>
+                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setpassword(e.target.value)}
+                  className="border-zinc-800 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-600 focus-visible:border-zinc-600 focus-visible:ring-zinc-700"
+                  required
+                />
+              </div>
+            </CardContent>
 
-        <form onSubmit={handleLogin} className="space-y-5">
-          
-          <Input
-            label="Email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <Input
-            label="Password"
-            type="password"
-            placeholder="you@example.com"
-            value={password}
-            onChange={(e) => setpassword(e.target.value)}
-          />
+            <CardFooter className="flex flex-col gap-4 pt-2">
+              <Button
+                type="submit"
+                disabled={!password.trim() || !email.trim() || Flag}
+                className="w-full gap-2 shadow-sm"
+              >
+                {Flag ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Signing in...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Continue</span>
+                    <ArrowRight size={16} />
+                  </>
+                )}
+              </Button>
 
-          <Button
-            type="submit"
-            disabled={!password.trim() || !email.trim()}
-            className="w-full gap-2 bg-blue-600 text-white hover:bg-blue-500"
-          >
-                {Flag?<Loader2 className="h-4 w-4 animate-spin" aria-hidden/>:"Continue"}
-
-            <ArrowRight size={17} />
-          </Button>
-        </form>
+              <p className="text-center text-xs text-zinc-500">
+                Don&apos;t have an account?{" "}
+                <Link to="/signup" className="font-medium text-zinc-300 hover:text-zinc-100 underline underline-offset-4">
+                  Create an account
+                </Link>
+              </p>
+            </CardFooter>
+          </form>
+        </Card>
       </div>
     </main>
   );

@@ -1,6 +1,5 @@
 import {
   KeyRound,
-  // Database,
   Sparkles,
   Brain,
   Settings2,
@@ -10,6 +9,9 @@ import {
   MessageCircle,
   ExternalLink,
 } from "lucide-react";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 interface ApiKeyOnboardingProps {
   onConfigure?: () => void;
@@ -18,43 +20,37 @@ interface ApiKeyOnboardingProps {
 const steps = [
   {
     number: "01",
-    title: "Create Your API Keys",
+    title: "Obtain Your API Keys",
     description:
-      "Create API keys for Pinecone, Gemini, and Groq from their respective platforms.",
+      "Create API keys for Gemini and Groq from their respective developer dashboards.",
     icon: KeyRound,
   },
   {
     number: "02",
-    title: "Configure Your Keys",
+    title: "Configure in Sidebar",
     description:
-      "Open the API configuration panel from the left sidebar and securely add your keys.",
+      "Open the API configuration panel located on the left sidebar and paste your keys.",
     icon: Settings2,
   },
   {
     number: "03",
     title: "Start Chatting",
     description:
-      "Once your keys are configured, upload your documents and start asking questions.",
+      "Once your keys are saved, upload your PDF or TXT documents and explore insights.",
     icon: MessageCircle,
   },
 ];
 
 const services = [
-  // {
-  //   name: "Pinecone",
-  //   description: "Vector database",
-  //   icon: Database,
-  //   url: "https://app.pinecone.io/",
-  // },
   {
     name: "Gemini",
-    description: "Embeddings & AI",
+    description: "Embeddings & Semantic Context",
     icon: Brain,
     url: "https://aistudio.google.com/app/apikey",
   },
   {
     name: "Groq",
-    description: "Fast LLM inference",
+    description: "Ultra-fast LLM Inference",
     icon: Sparkles,
     url: "https://console.groq.com/keys",
   },
@@ -64,191 +60,163 @@ export default function ApiKeyOnboarding({
   onConfigure,
 }: ApiKeyOnboardingProps) {
   return (
-    <main className="flex h-full flex-1 items-center hide-scrollbar justify-center overflow-y-auto bg-slate-950 px-5 py-10 text-white md:px-10">
-      <div className="w-full max-w-5xl relative  md:top-20 top-110">
-
+    <main className="flex h-full flex-1 items-center justify-center overflow-y-auto px-4 py-12 hide-scrollbar text-zinc-100 sm:px-6 lg:px-8">
+      <div className="w-full max-w-4xl space-y-10">
         {/* Header */}
-        <div className="mx-auto max-w-2xl text-center ">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10">
-            <KeyRound
-              size={26}
-              className="text-blue-400"
-            />
+        <div className="mx-auto max-w-2xl text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-700/60 bg-zinc-900 text-zinc-200 shadow-sm">
+            <KeyRound size={22} />
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          <Badge variant="outline" className="border-zinc-800 bg-zinc-900 text-xs font-mono text-zinc-400">
+            Setup Required
+          </Badge>
+
+          <h1 className="text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
             Configure Your AI Workspace
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-slate-400 sm:text-base">
-            Create your API keys, configure them from the sidebar,
-            and start chatting with your documents.
+          <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+            To query documents with dedicated rate limits, configure your own API keys.
+            Keys are encrypted and used solely for your requests.
           </p>
         </div>
 
         {/* Required Services */}
-        <div className="mx-auto mt-10 max-w-3xl">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-slate-300">
-              Required Services
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Required Providers
             </h2>
-
-            <span className="text-xs text-slate-500">
-              2 services
-            </span>
+            <Badge variant="secondary" className="border border-zinc-800 bg-zinc-900 text-[10px] text-zinc-500 font-mono">
+              2 Services
+            </Badge>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {services.map((service) => {
               const Icon = service.icon;
 
               return (
-                <div
+                <Card
                   key={service.name}
-                  className="group relative rounded-2xl border border-white/10 bg-white/3 p-4 transition hover:border-blue-400/20 hover:bg-white/4"
+                  className="group relative border-zinc-800/80 bg-zinc-900/50 backdrop-blur transition-all duration-200 hover:border-zinc-700 hover:bg-zinc-900/80"
                 >
-                  {/* External link */}
-                  <a
-                    href={service.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Create ${service.name} API key`}
-                    title={`Create ${service.name} API key`}
-                    className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/10 hover:text-blue-400"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                    }}
-                  >
-                    <ExternalLink size={15} />
-                  </a>
+                  <CardHeader className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 text-zinc-200">
+                          <Icon size={18} />
+                        </div>
+                        <div>
+                          <CardTitle className="text-sm font-semibold text-zinc-100">
+                            {service.name}
+                          </CardTitle>
+                          <CardDescription className="text-xs text-zinc-400">
+                            {service.description}
+                          </CardDescription>
+                        </div>
+                      </div>
 
-                  {/* Service */}
-                  <div className="flex items-center gap-3 pr-8">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-slate-300">
-                      <Icon size={19} />
+                      <Button asChild variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800">
+                        <a
+                          href={service.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Create ${service.name} key`}
+                        >
+                          <ExternalLink size={14} />
+                        </a>
+                      </Button>
                     </div>
 
-                    <div>
-                      <p className="text-sm font-medium text-white">
-                        {service.name}
-                      </p>
-
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {service.description}
-                      </p>
+                    <div className="mt-4 flex items-center gap-1.5 text-[11px] text-zinc-500 font-mono">
+                      <KeyRound size={12} />
+                      <span>Click arrow ↗ to generate key</span>
                     </div>
-                  </div>
-
-                  {/* Create key hint */}
-                  <div className="mt-4 flex items-center gap-1.5 text-[11px] text-slate-600 transition group-hover:text-slate-500">
-                    <KeyRound size={12} />
-                    <span>Click ↗ to create API key</span>
-                  </div>
-                </div>
+                  </CardHeader>
+                </Card>
               );
             })}
           </div>
         </div>
 
         {/* Steps */}
-        <div className="mx-auto mt-10 max-w-4xl">
-          <div className="grid gap-4 md:grid-cols-3">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
+        <div className="grid gap-4 md:grid-cols-3">
+          {steps.map((step) => {
+            const Icon = step.icon;
 
-              return (
-                <div
-                  key={step.number}
-                  className="relative rounded-2xl border border-white/10 bg-white/3 p-5"
-                >
-                  <div className="mb-5 flex items-center justify-between">
-                    <span className="text-xs font-semibold tracking-widest text-blue-400">
+            return (
+              <Card
+                key={step.number}
+                className="relative border-zinc-800/80 bg-zinc-900/40 backdrop-blur"
+              >
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono font-bold text-zinc-500">
                       {step.number}
                     </span>
-
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
-                      <Icon size={18} />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-700/60 bg-zinc-800 text-zinc-300">
+                      <Icon size={16} />
                     </div>
                   </div>
 
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-zinc-200">
                     {step.title}
                   </h3>
 
-                  <p className="mt-2 text-xs leading-5 text-slate-500">
+                  <p className="text-xs leading-relaxed text-zinc-400">
                     {step.description}
                   </p>
-
-                  {index < steps.length - 1 && (
-                    <ArrowRight
-                      size={17}
-                      className="absolute -right-5 top-1/2 z-10 hidden -translate-y-1/2 text-slate-600 md:block"
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
-        {/* Configure CTA */}
-        <div className="mx-auto mt-8 max-w-4xl">
-          <button
-            type="button"
-            onClick={onConfigure}
-            className="group flex w-full items-center justify-between rounded-2xl border border-blue-400/20 bg-blue-500/10 p-5 text-left transition hover:border-blue-400/30 hover:bg-blue-500/15"
-          >
-            <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/15">
-                <Settings2
-                  size={20}
-                  className="text-blue-400"
-                />
-              </div>
-
-              <div>
-                <p className="text-sm font-semibold text-white">
-                  API keys ready?
-                </p>
-
-                <p className="mt-1 text-xs text-slate-400">
-                  Click the API Keys button in the left sidebar to configure them.
-                </p>
-              </div>
+        {/* Configure Banner CTA */}
+        <div
+          onClick={onConfigure}
+          className="group flex cursor-pointer items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 transition-all hover:border-zinc-700 hover:bg-zinc-900"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 text-zinc-200">
+              <Settings2 size={19} />
             </div>
 
-            <ArrowRight
-              size={20}
-              className="shrink-0 text-blue-400 transition-transform group-hover:translate-x-1"
-            />
-          </button>
-        </div>
+            <div>
+              <p className="text-sm font-semibold text-zinc-200">
+                Ready to configure your keys?
+              </p>
+              <p className="text-xs text-zinc-400">
+                Use the API Configuration form in the left sidebar to save your keys.
+              </p>
+            </div>
+          </div>
 
-        {/* Security */}
-        <div className="mx-auto mt-5 flex max-w-4xl items-center justify-center gap-2 text-center text-xs text-slate-600">
-          <ShieldCheck size={14} />
-          <span>
-            Your API keys are used to connect your configured AI services.
-          </span>
-        </div>
-
-        {/* Flow */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600">
-          <span className="text-slate-400">Create keys</span>
-          <ArrowRight size={13} />
-
-          <span className="text-slate-400">Configure</span>
-          <ArrowRight size={13} />
-
-          <span className="text-slate-400">Upload documents</span>
-          <ArrowRight size={13} />
-
-          <span className="text-slate-400">Chat</span>
-
-          <CheckCircle2
-            size={14}
-            className="text-emerald-500/70"
+          <ArrowRight
+            size={18}
+            className="text-zinc-400 transition-transform group-hover:translate-x-1 group-hover:text-zinc-100"
           />
+        </div>
+
+        {/* Security & Lifecycle Hint */}
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex items-center gap-2 text-xs text-zinc-500">
+            <ShieldCheck size={14} className="text-zinc-400" />
+            <span>Encrypted transmission via HTTPS to backend orchestrator</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-500">
+            <span className="text-zinc-300">Create keys</span>
+            <ArrowRight size={12} className="text-zinc-600" />
+            <span className="text-zinc-300">Configure</span>
+            <ArrowRight size={12} className="text-zinc-600" />
+            <span className="text-zinc-300">Upload documents</span>
+            <ArrowRight size={12} className="text-zinc-600" />
+            <span className="text-zinc-300">Chat with AI</span>
+            <CheckCircle2 size={14} className="text-emerald-400" />
+          </div>
         </div>
       </div>
     </main>
