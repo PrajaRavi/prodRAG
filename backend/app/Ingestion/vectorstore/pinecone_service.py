@@ -320,6 +320,7 @@ def update_vector_store_celery(
     except Exception as exc:
         logger.error(f"Failed to upsert documents to Pinecone: {exc}", exc_info=True)
         raise VectorStoreUpsertError("Failed to add documents to Pinecone.") from exc
+    
 # ============================================================
 # Similarity Search
 # ============================================================

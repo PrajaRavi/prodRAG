@@ -1,19 +1,21 @@
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  Brain,
-  FileUp,
-  X,
-  Sparkles,
-} from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import { Brain, FileUp, Sparkles, UploadCloud } from "lucide-react";
 import { DeepThinkingMode } from "../../utils/const";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 
 interface DocumentUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onFileSelect?: (file: FileList) => void;
-
-  // Deep thinking callbacks
   onDeepThinkingOff?: () => void;
   onDeepThinkingOn?: () => void;
 }
@@ -26,295 +28,120 @@ export default function DocumentUploadModal({
   onDeepThinkingOn,
 }: DocumentUploadModalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [deepThinking, setDeepThinking] = useState(
+    Boolean(localStorage.getItem(DeepThinkingMode))
+  );
 
-  const [deepThinking, setDeepThinking] = useState(localStorage.getItem(DeepThinkingMode)?true:false);
+  useEffect(() => {
+    if (isOpen) {
+      setDeepThinking(Boolean(localStorage.getItem(DeepThinkingMode)));
+    }
+  }, [isOpen]);
 
   const handleUploadClick = () => {
     inputRef.current?.click();
   };
 
-  const handleFileChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files) return;
 
     onFileSelect?.(files);
-
     onClose();
-
     event.target.value = "";
   };
 
-  const handleDeepThinkingToggle = () => {
-    setDeepThinking((previous) => {
-      const newValue = !previous;
-
-      if (newValue) {
-        // Deep thinking turned ON
-        onDeepThinkingOn?.();
-      } else {
-        // Deep thinking turned OFF
-        onDeepThinkingOff?.();
-      }
-
-      return newValue;
-    });
+  const handleDeepThinkingToggle = (checked: boolean) => {
+    setDeepThinking(checked);
+    if (checked) {
+      onDeepThinkingOn?.();
+    } else {
+      onDeepThinkingOff?.();
+    }
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={onClose}
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
-          />
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md border-zinc-800 bg-zinc-950 p-6 text-zinc-100 shadow-2xl">
+        <DialogHeader className="text-left space-y-1.5 pb-2">
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700/60 bg-zinc-900 text-zinc-100">
+              <FileUp size={18} />
+            </div>
+            <div>
+              <DialogTitle className="text-base font-semibold text-zinc-100">
+                Document Tools & Reasoning
+              </DialogTitle>
+              <DialogDescription className="text-xs text-zinc-400">
+                Upload your files or configure how the AI model reasons
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
 
-          {/* Modal */}
-          <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-            <motion.div
-              initial={{
-                opacity: 0,
-                scale: 0.92,
-                y: 20,
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                y: 0,
-              }}
-              exit={{
-                opacity: 0,
-                scale: 0.92,
-                y: 20,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 300,
-                damping: 25,
-              }}
-              onClick={(e) => e.stopPropagation()}
-              className="
-                relative w-full max-w-md
-                overflow-hidden rounded-2xl
-                border border-white/10
-                bg-slate-950
-                p-5 shadow-2xl
-                sm:p-6
-              "
-            >
-              {/* Decorative glow */}
-              <div
-                className="
-                  pointer-events-none absolute
-                  -right-20 -top-20
-                  h-40 w-40
-                  rounded-full
-                  bg-[#155DFC]/20
-                  blur-3xl
-                "
-              />
+        <div className="space-y-4 pt-1">
+          {/* Upload Drop/Click Area */}
+          <div
+            onClick={handleUploadClick}
+            className="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-zinc-700/80 bg-zinc-900/40 p-6 text-center transition-all duration-200 hover:border-zinc-500 hover:bg-zinc-900/70"
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-zinc-700 bg-zinc-800 text-zinc-300 transition-transform group-hover:scale-105 group-hover:text-zinc-100">
+              <UploadCloud size={24} />
+            </div>
+            <p className="mt-3 text-sm font-semibold text-zinc-200">
+              Choose files to upload
+            </p>
+            <p className="mt-1 text-xs text-zinc-500">
+              Select PDF or TXT documents up to 10MB
+            </p>
+            <Badge variant="outline" className="mt-3 border-zinc-800 bg-zinc-900 text-[10px] text-zinc-400 font-mono">
+              Multiple files supported
+            </Badge>
+          </div>
 
-              {/* Header */}
-              <div className="relative mb-6 flex items-start justify-between">
-                <div>
-                  <div className="mb-2 flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#155DFC]/10 text-[#155DFC]">
-                      <FileUp size={18} />
-                    </div>
-
-                    <h2 className="text-base font-semibold text-white sm:text-lg">
-                      Document Tools
-                    </h2>
-                  </div>
-
-                  <p className="text-xs leading-5 text-slate-400 sm:text-sm">
-                    Upload a document or configure how the AI
-                    should reason.
-                  </p>
-                </div>
-
-                {/* Close */}
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close"
-                  className="
-                    flex h-8 w-8 shrink-0
-                    items-center justify-center
-                    rounded-lg
-                    text-slate-500
-                    transition
-                    hover:bg-white/10
-                    hover:text-white
-                  "
-                >
-                  <X size={18} />
-                </button>
+          {/* Deep Thinking Switch Card */}
+          <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-zinc-700/70">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700/60 bg-zinc-800 text-zinc-300">
+                {deepThinking ? (
+                  <Sparkles size={18} className="text-zinc-100" />
+                ) : (
+                  <Brain size={18} className="text-zinc-400" />
+                )}
               </div>
-
-              {/* Actions */}
-              <div className="relative space-y-3">
-
-                {/* Upload File */}
-                <button
-                  type="button"
-                  onClick={handleUploadClick}
-                  className="
-                    group flex w-full items-center
-                    gap-4 rounded-xl
-                    border border-[#155DFC]/30
-                    bg-[#155DFC]/10
-                    p-4 text-left
-                    transition-all duration-200
-                    hover:border-[#155DFC]/60
-                    hover:bg-[#155DFC]/15
-                    hover:shadow-lg
-                    hover:shadow-[#155DFC]/10
-                    active:scale-[0.98]
-                  "
+              <div className="space-y-0.5">
+                <Label
+                  htmlFor="deep-thinking-toggle"
+                  className="text-xs font-semibold text-zinc-200 cursor-pointer"
                 >
-                  <div
-                    className="
-                      flex h-11 w-11 shrink-0
-                      items-center justify-center
-                      rounded-xl
-                      bg-[#155DFC]
-                      text-white
-                      shadow-lg
-                      shadow-[#155DFC]/20
-                      transition-transform
-                      group-hover:scale-105
-                    "
-                  >
-                    <FileUp size={20} />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-white">
-                      Upload File
-                    </p>
-
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      Upload PDF or TXT document
-                    </p>
-                  </div>
-
-                  <span className="text-xs font-medium text-[#155DFC]">
-                    Select
-                  </span>
-                </button>
-
-                {/* Deep Thinking */}
-                <button
-                  type="button"
-                  onClick={handleDeepThinkingToggle}
-                  aria-pressed={deepThinking}
-                  className={`
-                    group flex w-full items-center
-                    gap-4 rounded-xl
-                    border p-4 text-left
-                    transition-all duration-200
-                    active:scale-[0.98]
-                    ${
-                      deepThinking
-                        ? "border-[#155DFC]/50 bg-[#155DFC]/10"
-                        : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/8"
-                    }
-                  `}
-                >
-                  {/* Icon */}
-                  <div
-                    className={`
-                      flex h-11 w-11 shrink-0
-                      items-center justify-center
-                      rounded-xl
-                      transition-all duration-200
-                      ${
-                        deepThinking
-                          ? "bg-[#155DFC] text-white shadow-lg shadow-[#155DFC]/20"
-                          : "bg-white/10 text-slate-400 group-hover:text-slate-200"
-                      }
-                    `}
-                  >
-                    {deepThinking ? (
-                      <Sparkles size={20} />
-                    ) : (
-                      <Brain size={20} />
-                    )}
-                  </div>
-
-                  {/* Text */}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-white">
-                      Deep Thinking
-                    </p>
-
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      {deepThinking
-                        ? "Extended reasoning enabled"
-                        : "Use standard reasoning"}
-                    </p>
-                  </div>
-
-                  {/* Toggle */}
-                  <div
-                    className={`
-                      relative h-6 w-11 shrink-0
-                      rounded-full
-                      transition-colors duration-200
-                      ${
-                        deepThinking
-                          ? "bg-[#155DFC]"
-                          : "bg-slate-700"
-                      }
-                    `}
-                  >
-                    <motion.span
-                      animate={{
-                        x: deepThinking ? 20 : 2,
-                      }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 30,
-                      }}
-                      className="
-                        absolute left-0 top-1
-                        h-4 w-4 rounded-full
-                        bg-white shadow-sm
-                      "
-                    />
-                  </div>
-                </button>
-              </div>
-
-              {/* Footer */}
-              <div className="relative mt-5 border-t border-white/5 pt-4">
-                <p className="text-center text-[11px] text-slate-500">
-                  Supported formats: PDF and TXT
+                  Deep Thinking Mode
+                </Label>
+                <p className="text-[11px] text-zinc-500">
+                  {deepThinking
+                    ? "Extended reasoning & verification active"
+                    : "Standard low-latency inference"}
                 </p>
               </div>
+            </div>
 
-              {/* File input */}
-              <input
-                ref={inputRef}
-                multiple={true}
-                type="file"
-                accept=".pdf,.txt,application/pdf,text/plain"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-            </motion.div>
+            <Switch
+              id="deep-thinking-toggle"
+              checked={deepThinking}
+              onCheckedChange={handleDeepThinkingToggle}
+            />
           </div>
-        </>
-      )}
-    </AnimatePresence>
+        </div>
+
+        {/* Hidden File Input */}
+        <input
+          ref={inputRef}
+          multiple
+          type="file"
+          accept=".pdf,.txt,application/pdf,text/plain"
+          onChange={handleFileChange}
+          className="hidden"
+        />
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -391,18 +391,8 @@ async def rag_process_delete_file_pipeline(
     # 3. Dispatch distributed Celery chord
     try:
         #! loop.run_in_executor() runs your function outside the main thread on a separate worker thread (or process) from a thread pool.
-        # loop = asyncio.get_running_loop()
         job_id=dispatch_document_ingestion_chord(path,conversation_id,user_id,conversation_id,file_id)
-        # job_id = await loop.run_in_executor(
-        #     ingestion_pool,
-        #     dispatch_document_ingestion_chord,
-        #     path,
-        #     conversation_id,  # doc_id is the conversation_id / unique doc id
-        #     user_id,
-        #     conversation_id,
-        #     file_id,
-        # )
-
+        
         return JSONResponse(
             status_code=status.HTTP_202_ACCEPTED,
             content={
@@ -443,10 +433,10 @@ async def stream_document_status(doc_id: str):
             # 1. REHYDRATION GUARD:
             # Check if processing already completed before subscriber connected
             cached_status = await async_redis.get(f"doc_status_state:{doc_id}")
-            print("="*10)
-            print("cached status")
-            print(cached_status)
-            print("="*10)
+            # print("="*10)
+            # print("cached status")
+            # print(cached_status)
+            # print("="*10)
             
             if cached_status:
                 try:
@@ -472,8 +462,8 @@ async def stream_document_status(doc_id: str):
                     break
 
                 message = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
-                print("="*10)
-                print("message",message)
+                # print("="*10)
+                # print("message",message)
                 
                 if message and message.get("type") == "message":
                     raw_data = message.get("data")

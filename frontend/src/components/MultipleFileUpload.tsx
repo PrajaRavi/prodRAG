@@ -1,24 +1,24 @@
-import React, { useState, useRef, useEffect } from 'react';
-import type { AxiosProgressEvent } from 'axios';
-import axios from 'axios';
+import React, { useState, useRef, useEffect } from "react";
+import type { AxiosProgressEvent } from "axios";
+import axios from "axios";
+import { Plus, Send, X, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface FileUploadState {
   id: string;
   file: File;
   previewUrl?: string;
   progress: number;
-  status: 'uploading' | 'success' | 'error' | 'cancelled';
+  status: "uploading" | "success" | "error" | "cancelled";
   errorMessage?: string;
 }
 
-
 export function ChatGPTPromptBox() {
   const [uploads, setUploads] = useState<FileUploadState[]>([]);
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const abortControllers = useRef(new Map());
 
-  // Cleanup object URLs on unmount to prevent memory leaks
   useEffect(() => {
     return () => {
       uploads.forEach((item) => {
@@ -29,14 +29,14 @@ export function ChatGPTPromptBox() {
 
   const uploadSingleDocument = async (id: string, file: File): Promise<void> => {
     const formData = new FormData();
-    formData.append('document', file);
+    formData.append("document", file);
 
     const controller = new AbortController();
     abortControllers.current.set(id, controller);
 
     try {
-      await axios.post('/api/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      await axios.post("/api/upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
         signal: controller.signal,
         onUploadProgress: (progressEvent: AxiosProgressEvent) => {
           if (progressEvent.total) {
@@ -55,7 +55,7 @@ export function ChatGPTPromptBox() {
       abortControllers.current.delete(id);
       setUploads((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, status: 'success', progress: 100 } : item
+          item.id === id ? { ...item, status: "success", progress: 100 } : item
         )
       );
     } catch (error) {
@@ -65,7 +65,7 @@ export function ChatGPTPromptBox() {
         setUploads((prev) =>
           prev.map((item) =>
             item.id === id
-              ? { ...item, status: 'cancelled', errorMessage: 'Cancelled' }
+              ? { ...item, status: "cancelled", errorMessage: "Cancelled" }
               : item
           )
         );
@@ -74,12 +74,12 @@ export function ChatGPTPromptBox() {
 
       const message = axios.isAxiosError(error)
         ? error.response?.data?.message || error.message
-        : 'Failed';
+        : "Failed";
 
       setUploads((prev) =>
         prev.map((item) =>
           item.id === id
-            ? { ...item, status: 'error', errorMessage: message }
+            ? { ...item, status: "error", errorMessage: message }
             : item
         )
       );
@@ -94,11 +94,11 @@ export function ChatGPTPromptBox() {
     const newUploads: FileUploadState[] = selectedFiles.map((file) => ({
       id: `${file.name}-${Date.now()}-${Math.random()}`,
       file,
-      previewUrl: file.type.startsWith('image/')
+      previewUrl: file.type.startsWith("image/")
         ? URL.createObjectURL(file)
         : undefined,
       progress: 0,
-      status: 'uploading',
+      status: "uploading",
     }));
 
     setUploads((prev) => [...prev, ...newUploads]);
@@ -107,44 +107,36 @@ export function ChatGPTPromptBox() {
       uploadSingleDocument(item.id, item.file).catch(() => {});
     });
 
-    e.target.value = '';
+    e.target.value = "";
   };
 
   const handleRemove = (id: string) => {
-    // Abort if active upload
     const controller = abortControllers.current.get(id);
     if (controller) {
       controller.abort();
       abortControllers.current.delete(id);
     }
 
-    // Revoke object URL
     const target = uploads.find((u) => u.id === id);
     if (target?.previewUrl) {
       URL.revokeObjectURL(target.previewUrl);
     }
 
-    // Remove from UI list
     setUploads((prev) => prev.filter((item) => item.id !== id));
   };
 
-  // Compute file extension for document icons
   const getFileExtension = (name: string) => {
-    const ext = name.split('.').pop() || '';
+    const ext = name.split(".").pop() || "";
     return ext.toUpperCase().slice(0, 4);
   };
 
   return (
-    <div className="min-h-screen bg-[#212121] text-gray-100 flex flex-col justify-end p-4 sm:p-6">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col justify-end p-4 sm:p-6 antialiased">
       <div className="max-w-3xl w-full mx-auto">
-        {/* ChatGPT Input Card */}
-        <div className="bg-[#2f2f2f] rounded-3xl p-3 border border-gray-700/60 shadow-2xl transition-all">
-          
-          {/* File Attachments Grid */}
+        <div className="bg-zinc-900/60 rounded-2xl p-3 border border-zinc-800 shadow-2xl backdrop-blur-xl">
           {uploads.length > 0 && (
-            <div className="flex flex-wrap gap-2.5 px-2 pt-1 pb-3">
+            <div className="flex flex-wrap gap-2 px-2 pt-1 pb-3">
               {uploads.map((item) => {
-                // Circular progress calculation
                 const radius = 14;
                 const circumference = 2 * Math.PI * radius;
                 const strokeDashoffset =
@@ -153,10 +145,9 @@ export function ChatGPTPromptBox() {
                 return (
                   <div
                     key={item.id}
-                    className="relative group w-36 h-16 rounded-xl bg-[#212121] border border-gray-700/80 p-2 flex items-center gap-2 overflow-hidden shadow-md"
+                    className="relative group w-36 h-14 rounded-lg bg-zinc-950 border border-zinc-800 p-2 flex items-center gap-2 overflow-hidden shadow-sm"
                   >
-                    {/* Left: Thumbnail or File Badge */}
-                    <div className="relative w-12 h-12 flex-shrink-0 rounded-lg bg-[#383838] flex items-center justify-center overflow-hidden">
+                    <div className="relative w-10 h-10 shrink-0 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden">
                       {item.previewUrl ? (
                         <img
                           src={item.previewUrl}
@@ -164,37 +155,32 @@ export function ChatGPTPromptBox() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="flex flex-col items-center justify-center text-gray-400">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                          </svg>
-                          <span className="text-[9px] font-bold tracking-wider text-gray-300 uppercase">
+                        <div className="flex flex-col items-center justify-center text-zinc-400">
+                          <FileText size={16} />
+                          <span className="text-[8px] font-mono font-bold tracking-wider text-zinc-400 uppercase">
                             {getFileExtension(item.file.name)}
                           </span>
                         </div>
                       )}
 
-                      {/* Center Circular Progress Overlay while uploading */}
-                      {item.status === 'uploading' && (
+                      {item.status === "uploading" && (
                         <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex items-center justify-center">
-                          <svg className="w-9 h-9 -rotate-90">
-                            {/* Track circle */}
+                          <svg className="w-8 h-8 -rotate-90">
                             <circle
-                              cx="18"
-                              cy="18"
+                              cx="16"
+                              cy="16"
                               r={radius}
                               fill="transparent"
-                              stroke="#4b5563"
-                              strokeWidth="2.5"
+                              stroke="#3f3f46"
+                              strokeWidth="2"
                             />
-                            {/* Progress fill circle */}
                             <circle
-                              cx="18"
-                              cy="18"
+                              cx="16"
+                              cy="16"
                               r={radius}
                               fill="transparent"
-                              stroke="#ffffff"
-                              strokeWidth="2.5"
+                              stroke="#f4f4f5"
+                              strokeWidth="2"
                               strokeDasharray={circumference}
                               strokeDashoffset={strokeDashoffset}
                               strokeLinecap="round"
@@ -205,40 +191,35 @@ export function ChatGPTPromptBox() {
                       )}
                     </div>
 
-                    {/* Middle: Name and status */}
                     <div className="flex-1 min-w-0 pr-2">
-                      <p className="text-xs font-medium text-gray-200 truncate" title={item.file.name}>
+                      <p className="text-xs font-medium text-zinc-200 truncate">
                         {item.file.name}
                       </p>
-                      <p className="text-[10px] text-gray-400 capitalize truncate">
-                        {item.status === 'uploading'
+                      <p className="text-[10px] text-zinc-500 capitalize truncate">
+                        {item.status === "uploading"
                           ? `${item.progress}%`
-                          : item.status === 'error'
-                          ? (item.errorMessage || 'Error')
-                          : (item.file.size / (1024 * 1024)).toFixed(1) + ' MB'}
+                          : item.status === "error"
+                          ? item.errorMessage || "Error"
+                          : `${(item.file.size / (1024 * 1024)).toFixed(1)} MB`}
                       </p>
                     </div>
 
-                    {/* Top-Right Cross Button to cancel/remove */}
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleRemove(item.id)}
-                      className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/60 hover:bg-black/90 text-gray-300 hover:text-white flex items-center justify-center transition"
-                      title="Remove document"
+                      className="absolute top-1 right-1 h-4 w-4 rounded-full p-0 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
                     >
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
+                      <X size={10} />
+                    </Button>
                   </div>
                 );
               })}
             </div>
           )}
 
-          {/* Main Action Bar: + button, textarea, send button */}
-          <div className="flex items-end gap-2">
-            {/* Hidden file input */}
+          <div className="flex items-center gap-1.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -247,45 +228,37 @@ export function ChatGPTPromptBox() {
               className="hidden"
             />
 
-            {/* Left + Button */}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => fileInputRef.current?.click()}
-              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 text-gray-300 hover:text-white transition"
-              title="Add attachment"
+              className="h-9 w-9 shrink-0 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-            </button>
+              <Plus size={18} />
+            </Button>
 
-            {/* Expandable Textarea */}
             <textarea
               rows={1}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Ask anything..."
-              className="flex-1 max-h-48 resize-none bg-transparent outline-none text-sm text-gray-100 placeholder-gray-400 py-1.5 px-2"
+              className="flex-1 max-h-48 resize-none bg-transparent outline-none text-sm text-zinc-100 placeholder:text-zinc-600 py-1.5 px-3"
             />
 
-            {/* Send Arrow Button */}
-            <button
+            <Button
               type="button"
               disabled={!prompt.trim() && uploads.length === 0}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition ${
-                prompt.trim() || uploads.length > 0
-                  ? 'bg-white text-black hover:opacity-90'
-                  : 'bg-white/10 text-gray-500 cursor-not-allowed'
-              }`}
+              size="icon"
+              className="h-9 w-9 shrink-0 rounded-lg shadow-sm"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-              </svg>
-            </button>
+              <Send size={15} />
+            </Button>
           </div>
-
         </div>
       </div>
     </div>
   );
 }
+
+export default ChatGPTPromptBox;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 
 interface ProcessingLoaderProps {
   time?: number;
@@ -9,8 +10,8 @@ interface ProcessingLoaderProps {
 
 const DEFAULT_STATEMENTS = [
   "Analyzing your document",
-  "Extracting insights",
-  "How was your day",
+  "Extracting semantic insights",
+  "Synthesizing response",
 ];
 
 export default function ProcessingLoader({
@@ -21,28 +22,34 @@ export default function ProcessingLoader({
     statements.length > 0 ? statements : DEFAULT_STATEMENTS;
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [progressVal, setProgressVal] = useState(10);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentIndex((previous) =>
-        (previous + 1) % safeStatements.length
-      );
+      setCurrentIndex((prev) => (prev + 1) % safeStatements.length);
     }, time * 1000);
 
-    return () => clearInterval(interval);
+    const progressInterval = setInterval(() => {
+      setProgressVal((prev) => (prev >= 90 ? 15 : prev + 15));
+    }, (time * 1000) / 6);
+
+    return () => {
+      clearInterval(interval);
+      clearInterval(progressInterval);
+    };
   }, [time, safeStatements.length]);
 
   const currentStatement = safeStatements[currentIndex];
 
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-950 text-white">
+    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-zinc-950 text-zinc-100 antialiased">
       {/* Background glow */}
       <div className="pointer-events-none absolute inset-0">
         <motion.div
-          className="absolute left-1/2 -top-50 h-112.5 w-112.5 -translate-x-1/2 rounded-full bg-blue-600/10 blur-[130px]"
+          className="absolute left-1/2 -top-40 h-96 w-96 -translate-x-1/2 rounded-full bg-zinc-800/20 blur-[130px]"
           animate={{
             scale: [1, 1.15, 1],
-            opacity: [0.5, 0.8, 0.5],
+            opacity: [0.3, 0.6, 0.3],
           }}
           transition={{
             duration: 6,
@@ -50,28 +57,13 @@ export default function ProcessingLoader({
             ease: "easeInOut",
           }}
         />
-
-        <motion.div
-          className="absolute -right-25 -bottom-37.5 h-87.5 w-87.5 rounded-full bg-purple-600/10 blur-[120px]"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.4, 0.7, 0.4],
-          }}
-          transition={{
-            duration: 7,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
       </div>
 
-      {/* Main content */}
-      <div className="relative z-10 flex w-full max-w-lg flex-col items-center px-6 text-center">
-        {/* Animated loader */}
-        <div className="relative flex h-40 w-40 items-center justify-center">
-          {/* Outer rotating ring */}
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center px-6 text-center space-y-8">
+        {/* Animated Rings in Zinc */}
+        <div className="relative flex h-36 w-36 items-center justify-center">
           <motion.div
-            className="absolute inset-0 rounded-full border border-blue-400/20"
+            className="absolute inset-0 rounded-full border border-zinc-700/40"
             animate={{ rotate: 360 }}
             transition={{
               duration: 8,
@@ -79,12 +71,11 @@ export default function ProcessingLoader({
               ease: "linear",
             }}
           >
-            <div className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-blue-400 shadow-[0_0_20px_rgba(96,165,250,0.9)]" />
+            <div className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-zinc-100 shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
           </motion.div>
 
-          {/* Second ring */}
           <motion.div
-            className="absolute inset-5 rounded-full border border-purple-400/20"
+            className="absolute inset-4 rounded-full border border-zinc-800"
             animate={{ rotate: -360 }}
             transition={{
               duration: 5,
@@ -92,154 +83,46 @@ export default function ProcessingLoader({
               ease: "linear",
             }}
           >
-            <div className="absolute -right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-purple-400 shadow-[0_0_16px_rgba(192,132,252,0.9)]" />
+            <div className="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-zinc-400" />
           </motion.div>
 
-          {/* Core */}
           <motion.div
-            className="relative flex h-20 w-20 items-center justify-center rounded-full border border-blue-400/20 bg-blue-500/10 backdrop-blur-xl"
+            className="relative flex h-16 w-16 items-center justify-center rounded-full border border-zinc-700/60 bg-zinc-900 shadow-md backdrop-blur-xl"
             animate={{
-              scale: [1, 1.08, 1],
-              boxShadow: [
-                "0 0 20px rgba(59,130,246,0.15)",
-                "0 0 45px rgba(59,130,246,0.35)",
-                "0 0 20px rgba(59,130,246,0.15)",
-              ],
+              scale: [1, 1.05, 1],
             }}
             transition={{
-              duration: 2.2,
+              duration: 2,
               repeat: Infinity,
               ease: "easeInOut",
             }}
           >
-            <motion.div
-              animate={{
-                rotate: [0, 180, 360],
-              }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "linear",
-              }}
-            >
-              <Sparkles
-                size={28}
-                className="text-blue-400"
-              />
-            </motion.div>
+            <Sparkles size={24} className="text-zinc-200" />
           </motion.div>
-
-          {/* Pulsing circles */}
-          <motion.div
-            className="absolute inset-0 rounded-full border border-blue-400/10"
-            animate={{
-              scale: [1, 1.35],
-              opacity: [0.5, 0],
-            }}
-            transition={{
-              duration: 2.5,
-              repeat: Infinity,
-              ease: "easeOut",
-            }}
-          />
-
-          <motion.div
-            className="absolute inset-0 rounded-full border border-purple-400/10"
-            animate={{
-              scale: [1, 1.55],
-              opacity: [0.4, 0],
-            }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              ease: "easeOut",
-              delay: 0.8,
-            }}
-          />
         </div>
 
-        {/* Statement */}
-        <div className="mt-10 h-14 w-full">
+        {/* Cycling Statements */}
+        <div className="h-12 w-full flex items-center justify-center">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentIndex}
-              initial={{
-                opacity: 0,
-                y: 12,
-                filter: "blur(6px)",
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-                filter: "blur(0px)",
-              }}
-              exit={{
-                opacity: 0,
-                y: -12,
-                filter: "blur(6px)",
-              }}
-              transition={{
-                duration: 0.45,
-                ease: "easeOut",
-              }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3 }}
             >
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              <h1 className="text-lg font-semibold tracking-tight text-zinc-100 sm:text-xl">
                 {currentStatement}
-                <span className="ml-1 inline-flex">
-                  <motion.span
-                    animate={{ opacity: [0, 1, 0] }}
-                    transition={{
-                      duration: 1.2,
-                      repeat: Infinity,
-                    }}
-                  >
-                    .
-                  </motion.span>
-
-                  <motion.span
-                    animate={{ opacity: [0, 1, 0] }}
-                    transition={{
-                      duration: 1.2,
-                      repeat: Infinity,
-                      delay: 0.2,
-                    }}
-                  >
-                    .
-                  </motion.span>
-
-                  <motion.span
-                    animate={{ opacity: [0, 1, 0] }}
-                    transition={{
-                      duration: 1.2,
-                      repeat: Infinity,
-                      delay: 0.4,
-                    }}
-                  >
-                    .
-                  </motion.span>
-                </span>
+                <span className="ml-1 inline-flex text-zinc-400">...</span>
               </h1>
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* Progress */}
-        <div className="mt-6 w-full max-w-xs">
-          <div className="h-1 overflow-hidden rounded-full bg-white/5">
-            <motion.div
-              className="h-full rounded-full bg-blue-500"
-              animate={{
-                width: ["0%", "100%"],
-              }}
-              transition={{
-                duration: time,
-                repeat: Infinity,
-                ease: "linear",
-              }}
-            />
-          </div>
-
-          <p className="mt-3 text-xs text-slate-600">
+        {/* Progress bar */}
+        <div className="w-full max-w-xs space-y-2">
+          <Progress value={progressVal} className="h-1.5 bg-zinc-900 border border-zinc-800" />
+          <p className="text-[11px] font-mono text-zinc-500">
             Processing your request
           </p>
         </div>

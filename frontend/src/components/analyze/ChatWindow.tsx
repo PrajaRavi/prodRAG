@@ -6,6 +6,8 @@ import {
   Sparkles,
   Plus,
   Loader2,
+  FileText,
+  X,
 } from "lucide-react";
 
 import type {
@@ -23,7 +25,6 @@ import {
   IMAGEKIT_UPLOAD_ENDPOINT,
 } from "../../utils/const";
 
-import "../../App.css";
 import { useUser } from "../../context/Global";
 import { toast } from "react-toastify";
 import ChatList from "../ui/ChatList";
@@ -31,13 +32,17 @@ import DocumentUploadModal from "../ui/Model";
 import { v4 as uuidv4 } from "uuid";
 import { supabase } from "../../utils/supabase";
 import axios, { type AxiosProgressEvent } from "axios";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 export interface FileUploadState {
   id: string;
   file: File;
   previewUrl?: string;
   progress: number;
-  status: 'uploading' | 'processing' | 'success' | 'error' | 'cancelled';
+  status: "uploading" | "processing" | "success" | "error" | "cancelled";
   errorMessage?: string;
   conversationId?: string;
 }
@@ -69,7 +74,6 @@ export default function ChatWindow({
     ConversationHistory,
     DocumentModelOpen,
     setDocumentModelOpen,
-    setuser,
   } = useUser();
 
   // Cleanup object URLs on unmount to prevent memory leaks
@@ -87,10 +91,9 @@ export default function ChatWindow({
 
   const handleSend = () => {
     if (!ActiveConversation || ActiveConversation.id === "") {
-      return toast.warn("upload document or select any conversation");
+      return toast.warn("Upload a document or select an existing conversation first");
     }
     const value = input.trim();
-
     if (!value) return;
 
     onSend(value);
@@ -101,26 +104,6 @@ export default function ChatWindow({
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
-    }
-  };
-
-  const UpdateUserCount = async (email: string, newCount: number) => {
-    try {
-      const { data, error }: { data: any; error: any } = await supabase
-        .from("users")
-        .update({ count: newCount })
-        .eq("email", email)
-        .select();
-
-      if (error) {
-        toast.error("something went wrong during count increment");
-        return false;
-      }
-      console.log(data);
-      return true;
-    } catch (error) {
-      console.log(error);
-      return false;
     }
   };
 
@@ -163,7 +146,6 @@ export default function ChatWindow({
     const allowedTypes = ["application/pdf", "text/plain"];
     const fileExtension = "." + (file.name.split(".").pop()?.toLowerCase() || "");
 
-    // Validate extension
     if (!allowedExtensions.includes(fileExtension)) {
       const errorMsg = "Only .pdf and .txt files are supported.";
       setUploads((prev) =>
@@ -175,7 +157,6 @@ export default function ChatWindow({
       return;
     }
 
-    // Validate MIME type if available
     if (file.type && !allowedTypes.includes(file.type)) {
       const errorMsg = "Only PDF and TXT files are supported.";
       setUploads((prev) =>
@@ -281,13 +262,13 @@ export default function ChatWindow({
         try {
           const payload = JSON.parse(sseEvent.data);
           const currentStatus = payload.status;
-          console.log(currentStatus)
+          console.log(currentStatus);
 
           if (currentStatus === "READY" || currentStatus === "SUCCESS") {
             es.close();
             eventSources.current.delete(id);
 
-            toast.success(`"${file.name}" analysed successfully! Now you can chat from your document.`);
+            toast.success(`"${file.name}" analyzed successfully! You can now chat with your document.`);
 
             const conversation_obj: Conversation = {
               id: docid,
@@ -304,11 +285,6 @@ export default function ChatWindow({
             if (conversation_history_supabase_result !== false) {
               setConversationHistory((prev) => [...prev, conversation_obj]);
               setActiveConversation(conversation_obj);
-
-              const result = await UpdateUserCount(user.email, Number(user?.count) + 1);
-              if (result) {
-                setuser?.((prev) => ({ ...prev, count: Number(prev.count || 0) + 1 }));
-              }
             }
 
             abortControllers.current.delete(id);
@@ -384,8 +360,9 @@ export default function ChatWindow({
     if (!files || files.length === 0) return;
 
     const selectedFiles = Array.from(files);
-    if(selectedFiles.length>5) 
-      return toast.error("Max 5 documents are allowed!!!")
+    if (selectedFiles.length > 5) {
+      return toast.error("Maximum 5 documents are allowed!");
+    }
 
     const newUploads: FileUploadState[] = selectedFiles.map((file) => ({
       id: `${file.name}-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
@@ -405,7 +382,6 @@ export default function ChatWindow({
   };
 
   const handleRemove = (id: string) => {
-    // Abort if active upload
     const controller = abortControllers.current.get(id);
     if (controller) {
       controller.abort();
@@ -418,17 +394,14 @@ export default function ChatWindow({
       eventSources.current.delete(id);
     }
 
-    // Revoke object URL
     const target = uploads.find((u) => u.id === id);
     if (target?.previewUrl) {
       URL.revokeObjectURL(target.previewUrl);
     }
 
-    // Remove from UI list
     setUploads((prev) => prev.filter((item) => item.id !== id));
   };
 
-  // Compute file extension for document icons
   const getFileExtension = (name: string) => {
     const ext = name.split(".").pop() || "";
     return ext.toUpperCase().slice(0, 4);
@@ -436,7 +409,7 @@ export default function ChatWindow({
 
   return (
     <>
-      <main className="flex min-w-0 h-screen flex-1 flex-col bg-slate-900/40">
+      <main className="flex min-w-0 h-screen flex-1 flex-col bg-zinc-950 text-zinc-100">
         <DocumentUploadModal
           isOpen={DocumentModelOpen}
           onClose={() => setDocumentModelOpen(false)}
@@ -453,46 +426,53 @@ export default function ChatWindow({
           }}
         />
 
-        {/* Header */}
-        <header className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-4 sm:px-6">
-          <button
-            onClick={onOpenSidebar}
-            className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
-          >
-            <Menu size={20} />
-          </button>
+        {/* Top Header */}
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-zinc-950/80 px-4 backdrop-blur sm:px-6">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onOpenSidebar}
+              className="h-9 w-9 text-zinc-400 hover:text-zinc-100 lg:hidden"
+            >
+              <Menu size={20} />
+            </Button>
 
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10">
-            <Sparkles size={17} className="text-blue-400" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700/60 bg-zinc-900 text-zinc-200">
+              <Sparkles size={17} />
+            </div>
+
+            <Link to="/" className="transition hover:opacity-90">
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm font-semibold text-zinc-100">
+                  {ActiveConversation?.doc_name || "New Conversation"}
+                </h1>
+                <Badge variant="outline" className="border-zinc-800 bg-zinc-900 text-[10px] text-zinc-400 font-mono">
+                  RAG
+                </Badge>
+              </div>
+              <p className="text-[11px] text-zinc-500">
+                Vector-indexed conversation context
+              </p>
+            </Link>
           </div>
-
-          <Link to={"/"}>
-            <h1 className="text-sm font-semibold text-white">
-              {ActiveConversation?.doc_name || "New Conversation"}
-            </h1>
-
-            <p className="text-xs text-slate-600">RAG powered conversation</p>
-          </Link>
-          <div className="absolute right-0"></div>
         </header>
 
-        {/* Messages */}
+        {/* Messages List Area */}
         <ChatList
           IsStreaming={IsStreaming}
           messages={messages}
           messagesContainerRef={messagesContainerRef}
         />
 
-        {/* Composer */}
-        <div className="shrink-0 border-t border-white/10 bg-slate/60 p-3 backdrop-blur-xl sm:p-5">
-          {(Number(user.count) < 2 || String(user.api_configured) === "true") && (
-            <div className="mx-auto flex max-w-4xl flex-col rounded-3xl border border-white p-3 shadow-2xl transition-all">
+        {/* Composer Prompt Box */}
+        <div className="shrink-0 border-t border-zinc-800/80 bg-zinc-950/90 p-4 backdrop-blur-xl sm:p-5">
+          <div className="mx-auto flex max-w-4xl flex-col rounded-2xl border border-zinc-800 bg-zinc-900/60 p-2.5 shadow-xl transition-all focus-within:border-zinc-700 focus-within:ring-1 focus-within:ring-zinc-700">
               {/* File Attachments Grid */}
               {uploads.length > 0 && (
-                <div className="flex flex-wrap gap-2.5 px-2 pt-1 pb-3">
+                <div className="flex flex-wrap gap-2 px-2 pt-1 pb-3 border-b border-zinc-800/60 mb-2">
                   {uploads.map((item) => {
-                    // Circular progress calculation
-                    const radius = 14;
+                    const radius = 12;
                     const circumference = 2 * Math.PI * radius;
                     const strokeDashoffset =
                       circumference - (item.progress / 100) * circumference;
@@ -516,19 +496,20 @@ export default function ChatWindow({
                             setActiveConversation(matched);
                           }
                         }}
-                        className={`relative group w-36 h-16 rounded-xl bg-[#212121] border p-2 flex items-center gap-2 overflow-hidden shadow-md transition cursor-pointer ${
+                        className={cn(
+                          "relative group w-36 h-14 rounded-lg bg-zinc-950 border p-2 flex items-center gap-2 overflow-hidden shadow-sm transition cursor-pointer",
                           isCurrentActive
-                            ? "border-blue-500/80 ring-1 ring-blue-500/50"
-                            : "border-gray-700/80 hover:border-gray-600"
-                        }`}
+                            ? "border-zinc-500 ring-1 ring-zinc-500/50"
+                            : "border-zinc-800 hover:border-zinc-700"
+                        )}
                         title={
                           item.conversationId
                             ? "Click to switch to this document's conversation"
                             : item.file.name
                         }
                       >
-                        {/* Left: Thumbnail or File Badge */}
-                        <div className="relative w-12 h-12 flex-shrink-0 rounded-lg bg-[#383838] flex items-center justify-center overflow-hidden">
+                        {/* Thumbnail / File Badge */}
+                        <div className="relative w-10 h-10 shrink-0 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden">
                           {item.previewUrl ? (
                             <img
                               src={item.previewUrl}
@@ -536,47 +517,33 @@ export default function ChatWindow({
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="flex flex-col items-center justify-center text-gray-400">
-                              <svg
-                                className="w-5 h-5"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={1.8}
-                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                />
-                              </svg>
-                              <span className="text-[9px] font-bold tracking-wider text-gray-300 uppercase">
+                            <div className="flex flex-col items-center justify-center text-zinc-400">
+                              <FileText size={16} />
+                              <span className="text-[8px] font-mono font-bold tracking-wider text-zinc-400 uppercase">
                                 {getFileExtension(item.file.name)}
                               </span>
                             </div>
                           )}
 
-                          {/* Center Circular Progress Overlay while uploading */}
+                          {/* Upload Progress Circle */}
                           {item.status === "uploading" && (
                             <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex items-center justify-center">
-                              <svg className="w-9 h-9 -rotate-90">
-                                {/* Track circle */}
+                              <svg className="w-8 h-8 -rotate-90">
                                 <circle
-                                  cx="18"
-                                  cy="18"
+                                  cx="16"
+                                  cy="16"
                                   r={radius}
                                   fill="transparent"
-                                  stroke="#4b5563"
-                                  strokeWidth="2.5"
+                                  stroke="#3f3f46"
+                                  strokeWidth="2"
                                 />
-                                {/* Progress fill circle */}
                                 <circle
-                                  cx="18"
-                                  cy="18"
+                                  cx="16"
+                                  cy="16"
                                   r={radius}
                                   fill="transparent"
-                                  stroke="#ffffff"
-                                  strokeWidth="2.5"
+                                  stroke="#f4f4f5"
+                                  strokeWidth="2"
                                   strokeDasharray={circumference}
                                   strokeDashoffset={strokeDashoffset}
                                   strokeLinecap="round"
@@ -586,23 +553,23 @@ export default function ChatWindow({
                             </div>
                           )}
 
-                          {/* Center Spinning Indicator while processing */}
+                          {/* Processing Spinner */}
                           {item.status === "processing" && (
                             <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex items-center justify-center">
-                              <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
+                              <Loader2 className="w-4 h-4 text-zinc-200 animate-spin" />
                             </div>
                           )}
                         </div>
 
-                        {/* Middle: Name and status */}
+                        {/* Name & Status */}
                         <div className="flex-1 min-w-0 pr-2">
                           <p
-                            className="text-xs font-medium text-gray-200 truncate"
+                            className="text-xs font-medium text-zinc-200 truncate"
                             title={item.file.name}
                           >
                             {item.file.name}
                           </p>
-                          <p className="text-[10px] text-gray-400 capitalize truncate">
+                          <p className="text-[10px] text-zinc-500 capitalize truncate">
                             {item.status === "uploading"
                               ? `${item.progress}%`
                               : item.status === "processing"
@@ -611,88 +578,89 @@ export default function ChatWindow({
                               ? item.errorMessage || "Error"
                               : item.status === "cancelled"
                               ? "Cancelled"
-                              : (item.file.size / (1024 * 1024)).toFixed(1) +
-                                " MB"}
+                              : `${(item.file.size / (1024 * 1024)).toFixed(1)} MB`}
                           </p>
                         </div>
 
-                        {/* Top-Right Cross Button to cancel/remove */}
-                        <button
+                        {/* Delete Button */}
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleRemove(item.id);
                           }}
-                          className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/60 hover:bg-black/90 text-gray-300 hover:text-white flex items-center justify-center transition z-10"
+                          className="absolute top-1 right-1 h-4 w-4 rounded-full p-0 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
                           title="Remove document"
                         >
-                          <svg
-                            className="w-3 h-3"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2.2}
-                              d="M6 18L18 6M6 6l12 12"
-                            />
-                          </svg>
-                        </button>
+                          <X size={10} />
+                        </Button>
                       </div>
                     );
                   })}
                 </div>
               )}
 
-              {/* Main Action Bar */}
-              <div className="flex items-end gap-2 ">
-                <button
-                  type="button"
-                  onClick={() => setDocumentModelOpen(true)}
-                  className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10 text-gray-300 hover:text-white transition"
-                  title="Upload document"
-                >
-                  <Plus size={20} />
-                </button>
+              {/* Main Input Row */}
+              <div className="flex items-center gap-1.5">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDocumentModelOpen(true)}
+                      className="h-9 w-9 shrink-0 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                    >
+                      <Plus size={18} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">Upload document & tools</TooltipContent>
+                </Tooltip>
 
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask something about your documents..."
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-600"
-      
+                  placeholder="Ask anything about your uploaded documents..."
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-600"
                 />
 
-                <button
-                  type="button"
-                  className="hidden rounded-full p-2 text-gray-400 transition hover:bg-white/10 hover:text-white sm:flex items-center justify-center"
-                  title="Voice input"
-                >
-                  <Mic size={19} />
-                </button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="hidden sm:inline-flex h-9 w-9 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                    >
+                      <Mic size={17} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">Voice input</TooltipContent>
+                </Tooltip>
 
-                <button
+                <Button
                   type="button"
                   onClick={handleSend}
                   disabled={!input.trim()}
-                  className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition ${
+                  size="icon"
+                  className={cn(
+                    "h-9 w-9 shrink-0 rounded-lg transition shadow-sm",
                     input.trim()
-                      ? "bg-white text-black hover:opacity-90"
-                      : "bg-white/10 text-gray-500 cursor-not-allowed"
-                  }`}
-                  title="Send"
+                      ? "bg-zinc-100 text-zinc-900 hover:bg-white"
+                      : "bg-zinc-800 text-zinc-500 cursor-not-allowed hover:bg-zinc-800"
+                  )}
+                  title="Send message"
                 >
-                  <Send size={16} />
-                </button>
+                  <Send size={15} />
+                </Button>
               </div>
             </div>
-          )}
 
-          <p className="mx-auto mt-2 max-w-4xl text-center text-[10px] text-slate-700">
-            AI can make mistakes. Verify important information.
+          <p className="mx-auto mt-2 max-w-4xl text-center text-[10px] text-zinc-600">
+            RAGFlow can produce inaccurate responses. Verify critical information with original sources.
           </p>
         </div>
       </main>

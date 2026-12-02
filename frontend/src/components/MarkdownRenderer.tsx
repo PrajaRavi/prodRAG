@@ -7,71 +7,104 @@ interface Props {
 
 export default function MarkdownRenderer({ content }: Props) {
   return (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
-      components={{
-        h1: ({ children }) => (
-          <h1 className="md:mb-2 mb-1 md:mt-4 mt-1 md:sofia-regular sofia-regular-2 md:text-3xl text-xl font-bold">{children}</h1>
-        ),
-
-        h2: ({ children }) => (
-          <h2 className="md:mb-2 mb-1 md:mt-3 mt-1 md:text-2xl text-xl md:sofia-regular sofia-regular-2 font-semibold">{children}</h2>
-        ),
-
-        h3: ({ children }) => (
-          <h3 className="mb-1 mt-2 text-xl  md:sofia-regular sofia-regular-2 font-semibold">{children}</h3>
-        ),
-
-        p: ({ children }) => (
-          <p className="mb-2 leading-7 md:sofia-regular sofia-regular-2 text-white">{children}</p>
-        ),
-
-        // List wrappers
-        ul: ({ children }) => (
-          <ul className="mb-4 list-disc md:sofia-regular sofia-regular-2 pl-6 space-y-1 text-white">
-            {children}
-          </ul>
-        ),
-
-        ol: ({ children }) => (
-          <ol className="mb-4 list-decimal md:sofia-regular sofia-regular-2 pl-6 space-y-1 text-white">
-            {children}
-          </ol>
-        ),
-
-        // Custom list item rendering
-        li: ({ children }) => (
-          <li className="leading-6 sofia-regular">{children}</li>
-        ),
-
-        blockquote: ({ children }) => (
-          <blockquote className="my-4 border-l-4 border-blue-500 bg-blue-50 px-4 py-3 italic text-neutral-700">
-            {children}
-          </blockquote>
-        ),
-
-        // Updated code renderer compatible with react-markdown v9+
-        code({ node, className, children, ...props }) {
-          // const match = /language-(\w+)/.exec(className || "");
-          // const codeString = String(children).replace(/\n$/, "");
-
-          // // Check if code block contains newlines or has language specification
-          // const isCodeBlock = match || codeString.includes("\n");
-
-          
-          return (
-            <code
-              {...props}
-              className="rounded-md bg-transparent  px-1.5 py-0.5 text-white font-mono text-sm"
-            >
+    <div className="prose prose-invert prose-zinc max-w-none text-zinc-200">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: ({ children }) => (
+            <h1 className="mb-2 mt-4 text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
               {children}
-            </code>
-          );
-        },
-      }}
-    >
-      {content}
-     
-    </ReactMarkdown>
+            </h1>
+          ),
+
+          h2: ({ children }) => (
+            <h2 className="mb-2 mt-3 text-xl font-semibold tracking-tight text-zinc-100 sm:text-2xl">
+              {children}
+            </h2>
+          ),
+
+          h3: ({ children }) => (
+            <h3 className="mb-1 mt-2 text-lg font-semibold text-zinc-200">
+              {children}
+            </h3>
+          ),
+
+          p: ({ children }) => (
+            <p className="mb-2.5 leading-relaxed text-zinc-300 last:mb-0">
+              {children}
+            </p>
+          ),
+
+          ul: ({ children }) => (
+            <ul className="mb-3 list-disc pl-5 space-y-1 text-zinc-300">
+              {children}
+            </ul>
+          ),
+
+          ol: ({ children }) => (
+            <ol className="mb-3 list-decimal pl-5 space-y-1 text-zinc-300">
+              {children}
+            </ol>
+          ),
+
+          li: ({ children }) => (
+            <li className="leading-relaxed">{children}</li>
+          ),
+
+          blockquote: ({ children }) => (
+            <blockquote className="my-3 border-l-2 border-zinc-600 bg-zinc-900/60 px-4 py-2 italic text-zinc-300 rounded-r-md">
+              {children}
+            </blockquote>
+          ),
+
+          code({ children, ...props }) {
+            return (
+              <code
+                {...props}
+                className="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 font-mono text-xs text-zinc-200"
+              >
+                {children}
+              </code>
+            );
+          },
+
+          pre({ children }) {
+            return (
+              <pre className="my-3 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-zinc-200">
+                {children}
+              </pre>
+            );
+          },
+
+          table({ children }) {
+            return (
+              <div className="my-3 overflow-x-auto rounded-lg border border-zinc-800">
+                <table className="w-full text-left text-xs text-zinc-300">
+                  {children}
+                </table>
+              </div>
+            );
+          },
+
+          th({ children }) {
+            return (
+              <th className="border-b border-zinc-800 bg-zinc-900/80 px-3 py-2 font-semibold text-zinc-100">
+                {children}
+              </th>
+            );
+          },
+
+          td({ children }) {
+            return (
+              <td className="border-b border-zinc-800/60 px-3 py-2">
+                {children}
+              </td>
+            );
+          },
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
   );
 }
