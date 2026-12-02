@@ -74,7 +74,6 @@ export default function ChatWindow({
     ConversationHistory,
     DocumentModelOpen,
     setDocumentModelOpen,
-    setuser,
   } = useUser();
 
   // Cleanup object URLs on unmount to prevent memory leaks
@@ -105,26 +104,6 @@ export default function ChatWindow({
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
-    }
-  };
-
-  const UpdateUserCount = async (email: string, newCount: number) => {
-    try {
-      const { data, error }: { data: any; error: any } = await supabase
-        .from("users")
-        .update({ count: newCount })
-        .eq("email", email)
-        .select();
-
-      if (error) {
-        toast.error("Something went wrong during count increment");
-        return false;
-      }
-      console.log(data);
-      return true;
-    } catch (error) {
-      console.log(error);
-      return false;
     }
   };
 
@@ -306,11 +285,6 @@ export default function ChatWindow({
             if (conversation_history_supabase_result !== false) {
               setConversationHistory((prev) => [...prev, conversation_obj]);
               setActiveConversation(conversation_obj);
-
-              const result = await UpdateUserCount(user.email, Number(user?.count) + 1);
-              if (result) {
-                setuser?.((prev) => ({ ...prev, count: Number(prev.count || 0) + 1 }));
-              }
             }
 
             abortControllers.current.delete(id);
@@ -493,8 +467,7 @@ export default function ChatWindow({
 
         {/* Composer Prompt Box */}
         <div className="shrink-0 border-t border-zinc-800/80 bg-zinc-950/90 p-4 backdrop-blur-xl sm:p-5">
-          {(Number(user.count) < 2 || String(user.api_configured) === "true") && (
-            <div className="mx-auto flex max-w-4xl flex-col rounded-2xl border border-zinc-800 bg-zinc-900/60 p-2.5 shadow-xl transition-all focus-within:border-zinc-700 focus-within:ring-1 focus-within:ring-zinc-700">
+          <div className="mx-auto flex max-w-4xl flex-col rounded-2xl border border-zinc-800 bg-zinc-900/60 p-2.5 shadow-xl transition-all focus-within:border-zinc-700 focus-within:ring-1 focus-within:ring-zinc-700">
               {/* File Attachments Grid */}
               {uploads.length > 0 && (
                 <div className="flex flex-wrap gap-2 px-2 pt-1 pb-3 border-b border-zinc-800/60 mb-2">
@@ -685,7 +658,6 @@ export default function ChatWindow({
                 </Button>
               </div>
             </div>
-          )}
 
           <p className="mx-auto mt-2 max-w-4xl text-center text-[10px] text-zinc-600">
             RAGFlow can produce inaccurate responses. Verify critical information with original sources.

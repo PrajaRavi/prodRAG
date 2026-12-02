@@ -1,6 +1,5 @@
 import { LogOut, X, BrainCircuit } from "lucide-react";
-import type { ApiKeys, Conversation, User } from "../../types";
-import ApiKeysComponent from "./Apikey";
+import type { Conversation, User } from "../../types";
 import ConversationList from "./conversationList";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -8,32 +7,24 @@ import { Badge } from "@/components/ui/badge";
 
 interface Props {
   user: User;
-  apiKeys: ApiKeys;
   conversations: Conversation[];
-  onApiKeyChange: (key: keyof ApiKeys, value: string) => void;
   onDeleteConversation: (id: string) => void;
   onLogout: () => void;
   onClose?: () => void;
   VectorDeleteSignal: boolean;
   ConversationHistorySignal: boolean;
   handleShowMoreConversationHistory: () => Promise<void>;
-  ConfigureAPIkey: () => Promise<void>;
-  ConfigAPiKeySignal: boolean;
 }
 
 export default function Sidebar({
   user,
-  apiKeys,
   conversations,
-  onApiKeyChange,
   onDeleteConversation,
   onLogout,
   onClose,
   VectorDeleteSignal,
   ConversationHistorySignal,
   handleShowMoreConversationHistory,
-  ConfigureAPIkey,
-  ConfigAPiKeySignal,
 }: Props) {
   const getInitials = (name?: string) => {
     if (!name) return "U";
@@ -79,18 +70,6 @@ export default function Sidebar({
           </Button>
         )}
       </div>
-
-      {/* API Key Configuration Component */}
-      {Number(user?.count) > 1 && (
-        <ApiKeysComponent
-          ConfigAPiKeySignal={ConfigAPiKeySignal}
-          ConfigureAPIkey={ConfigureAPIkey}
-          pinecone={apiKeys.pinecone}
-          groq={apiKeys.groq}
-          gemini={apiKeys.gemini}
-          onChange={onApiKeyChange}
-        />
-      )}
 
       {/* Conversation List */}
       <ConversationList

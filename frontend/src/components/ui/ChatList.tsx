@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import ApiKeyOnboarding from "../../pages/ApiKeyOnBoarding";
 import DocumentOnboarding from "../../pages/DocumentOnBording";
 import type { ChatHistory } from "../../types";
 import ChatMessage from "../analyze/ChatMessage";
-import { useUser } from "../../context/Global";
 
 interface Props {
   messages: ChatHistory[];
@@ -16,7 +14,6 @@ const ChatList = ({
   messages,
   messagesContainerRef,
 }: Props) => {
-  const { user } = useUser();
   const [isAtBottom, setIsAtBottom] = useState(true);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -56,35 +53,30 @@ const ChatList = ({
     });
   }, [messages, isAtBottom]);
 
-  if (
-    (messages.length === 0 && Number(user.count) < 2) ||
-    (String(user.api_configured) === "true" && messages.length === 0)
-  ) {
+  if (messages.length === 0) {
     return <DocumentOnboarding />;
-  } else if (Number(user.count) > 1 && String(user.api_configured) === "false") {
-    return <ApiKeyOnboarding />;
-  } else {
-    return (
-      <div
-        ref={messagesContainerRef}
-        className="flex-1 overflow-y-auto px-4 py-6 hide-scrollbar sm:px-6 lg:px-8"
-      >
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-          {messages.map((message) => (
-            <ChatMessage
-              key={message.id}
-              sources={message.source}
-              IsStreaming={IsStreaming}
-              message={message}
-            />
-          ))}
-
-          {/* Sentinel for auto-scrolling */}
-          <div ref={bottomRef} className="h-4 w-full" />
-        </div>
-      </div>
-    );
   }
+
+  return (
+    <div
+      ref={messagesContainerRef}
+      className="flex-1 overflow-y-auto px-4 py-6 hide-scrollbar sm:px-6 lg:px-8"
+    >
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+        {messages.map((message) => (
+          <ChatMessage
+            key={message.id}
+            sources={message.source}
+            IsStreaming={IsStreaming}
+            message={message}
+          />
+        ))}
+
+        {/* Sentinel for auto-scrolling */}
+        <div ref={bottomRef} className="h-4 w-full" />
+      </div>
+    </div>
+  );
 };
 
 export default ChatList;

@@ -26,8 +26,6 @@ async def genrator(state: AgentState) -> AgentState:
     global GEMINI_LLM_genrator
     
     if(state['api_configured']=="true"):
-        print("🚀🚀🚀🎯🎯🎯using users groq llm")
-        print(f"GEMINI_API_KEY {llm_cache[state['email']]['GEMINI']}")
         GEMINI_LLM_genrator=get_groq_llm(llm_cache[state['email']]['GROQ'])
     
     else:

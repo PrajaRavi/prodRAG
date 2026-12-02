@@ -22,21 +22,10 @@ export interface ChatHistory {
   source?:Doc[]
 }
 
-export interface ApiKeys {
-  pinecone: string;
-  groq: string;
-  gemini: string;
-}
-
 export interface User {
   id: number;
-  count?: number;
   name: string;
   email: string;
-  groq?: string;
-  pinecone?: string;
-  gemini?: string;
-  api_configured?: boolean
 }
 
 export interface ImageKitAuthResponse {

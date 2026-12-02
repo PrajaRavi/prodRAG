@@ -66,13 +66,13 @@ async def rag_decision_node(
     global decision_llm
 
     if(state['api_configured']=="true"):
-        print("🚀🚀🚀🎯🎯🎯using users groq llm")
-        print(f"GEMINI_API_KEY {llm_cache[state['email']]['GEMINI']}")
+        # print("🚀🚀🚀🎯🎯🎯using users groq llm")
+        # print(f"GEMINI_API_KEY {llm_cache[state['email']]['GEMINI']}")
         decision_llm=get_gemini_llm(llm_cache[state['email']]['GEMINI']).with_structured_output(RAGDecision,method="function_calling")
 
     else:
         # global decision_llm
-        print("using RaviPraj groq llm")
+        # print("using RaviPraj groq llm")
         decision_llm = llms.DECESION_1.with_structured_output(RAGDecision,method="function_calling")
 
 
@@ -165,10 +165,6 @@ Return ONLY the structured RAGDecision object.
             ]
         )
 
-        print("---------------------printing decesion---------------------")    
-        print("---------------------printing decesion---------------------")    
-        print("---------------------printing decesion---------------------")    
-        print(decision)
         if(str(decision.is_query_relevant).lower()=="false"):
             return {
             "is_rag_query": str(decision.is_query_relevant).lower(),

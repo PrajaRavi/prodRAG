@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 
 import Landing from "./pages/landing";
 import Login from "./pages/Login";
@@ -102,9 +101,7 @@ function App() {
     try {
       const { data, error }: { data: any; error: any } = await supabase
         .from("users")
-        .select(
-          "id,email,name,count,GROQ_API_KEY,GEMINI_API_KEY,PINECONE_API_KEY,api_configured"
-        )
+        .select("id,email,name")
         .eq("email", email);
 
       console.log(data);
@@ -178,7 +175,6 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-        <ToastContainer theme="dark" position="bottom-right" />
       </TooltipProvider>
     </UserContext.Provider>
   );

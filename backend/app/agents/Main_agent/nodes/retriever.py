@@ -17,7 +17,6 @@ async def retriever_node(state: AgentState) -> AgentState:
 
     Retrieval is skipped when is_rag_query == "true".
     """
-    print('running retriever')
     # ---------------------------------------------------------
     # 1. Check whether retrieval is required
     # ---------------------------------------------------------
@@ -43,7 +42,6 @@ async def retriever_node(state: AgentState) -> AgentState:
     global data
     try:
         if(state['deep_think']=="true"):
-            print("---------------------👉👉🎯🎯🎯🎯🚀🚀🚀deep thinking mode pipeline--------------------------")
             data=await Contextual_compression_reorder_filter_metadata_flashRank(query,user_id,conversation_id)
         else:
 

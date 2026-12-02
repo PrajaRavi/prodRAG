@@ -51,7 +51,7 @@ export default function ConversationList({
                   key={conversation.id}
                   onClick={() => setActiveConversation(conversation)}
                   className={cn(
-                    "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors cursor-pointer border text-left",
+                    "group relative flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg px-3 py-2.5 transition-colors cursor-pointer border text-left",
                     isActive
                       ? "border-zinc-700 bg-zinc-800/80 text-zinc-100 shadow-sm"
                       : "border-transparent text-zinc-400 hover:border-zinc-800 hover:bg-zinc-900/60 hover:text-zinc-200"
@@ -89,7 +89,7 @@ export default function ConversationList({
                       e.stopPropagation();
                       onDelete(conversation.id);
                     }}
-                    className="h-7 w-7 opacity-70 hover:opacity-100 text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
+                    className="h-7 w-7 shrink-0 text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
                     aria-label="Delete conversation"
                   >
                     <Trash2 size={13} />

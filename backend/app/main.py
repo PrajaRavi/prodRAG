@@ -391,18 +391,8 @@ async def rag_process_delete_file_pipeline(
     # 3. Dispatch distributed Celery chord
     try:
         #! loop.run_in_executor() runs your function outside the main thread on a separate worker thread (or process) from a thread pool.
-        # loop = asyncio.get_running_loop()
         job_id=dispatch_document_ingestion_chord(path,conversation_id,user_id,conversation_id,file_id)
-        # job_id = await loop.run_in_executor(
-        #     ingestion_pool,
-        #     dispatch_document_ingestion_chord,
-        #     path,
-        #     conversation_id,  # doc_id is the conversation_id / unique doc id
-        #     user_id,
-        #     conversation_id,
-        #     file_id,
-        # )
-
+        
         return JSONResponse(
             status_code=status.HTTP_202_ACCEPTED,
             content={

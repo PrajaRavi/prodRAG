@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import Sidebar from "../components/analyze/sidebar";
 import ChatWindow from "../components/analyze/ChatWindow";
 
-import type {
-  ApiKeys,
-  ChatHistory,
-} from "../types";
+import type { ChatHistory } from "../types";
 
 import { DeepThinkingMode, FASTAPI_BASE_URL, localUsre } from "../utils/const";
 import { useUser } from "../context/Global";
@@ -34,57 +31,10 @@ export default function Analyze({
     setConversationHistory,
   } = useUser();
   const [VectorDeleteSignal, setVectorDeleteSignal] = useState<boolean>(false);
-  const [ConfigAPiKeySignal, setConfigAPiKeySignal] = useState<boolean>(false);
   const navigate = useNavigate();
-
-  const [apiKeys, setApiKeys] = useState<ApiKeys>({
-    pinecone: "",
-    groq: "",
-    gemini: "",
-  });
-
-  async function ConfigureAPIkey() {
-    try {
-      setConfigAPiKeySignal(true);
-      if (apiKeys.groq === "" || apiKeys.gemini === "") {
-        toast.warn("All keys are required");
-        return;
-      }
-      const obj = {
-        GROQ_API_KEY: apiKeys.groq,
-        GEMINI_API_KEY: apiKeys.gemini,
-        PINECONE_API_KEY: "nothing",
-        email: user.email,
-      };
-      const { data } = await axios.post(
-        `${FASTAPI_BASE_URL}/api/configure_api_keys`,
-        obj
-      );
-      await delete_vectors_in_pinecone_with_userid(String(user.id), "helllo");
-      await DeleteConversationFromSupabaseWithUserId("hello", user.id);
-
-      if (data.success) {
-        toast.success("Configured successfully!");
-        window.location.reload();
-      } else {
-        toast.error("API keys are wrong");
-      }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setConfigAPiKeySignal(false);
-    }
-  }
 
   const [messages, setMessages] = useState<ChatHistory[]>([]);
   const [IsStreaming, setIsStreaming] = useState<boolean>(false);
-
-  const handleApiKeyChange = (key: keyof ApiKeys, value: string) => {
-    setApiKeys((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  };
 
   const DeleteConversationFromSupabaseWithID = async (
     id: string,
@@ -121,40 +71,6 @@ export default function Analyze({
     }
   };
 
-  const DeleteConversationFromSupabaseWithUserId = async (
-    _id: string,
-    user_id: number
-  ) => {
-    try {
-      const { data, error } = await supabase
-        .from("conversation_history")
-        .delete()
-        .eq("user_id", user_id)
-        .select();
-
-      if (error) {
-        throw new Error(
-          `Supabase Error: ${error.message} (Code: ${error.code})`
-        );
-      }
-
-      if (!data || data.length === 0) {
-        console.warn(`No record found with ID`);
-      }
-
-      return { success: true, deletedData: data };
-    } catch (err: any) {
-      console.error(
-        "Failed to delete conversation document:",
-        err.message || err
-      );
-      return {
-        success: false,
-        error: err.message || "An unexpected error occurred during deletion.",
-      };
-    }
-  };
-
   const delete_vectors_in_pinecone = async (
     user_id: string,
     conversation_id: string
@@ -163,27 +79,6 @@ export default function Analyze({
       setVectorDeleteSignal(true);
       const { data } = await axios.delete(
         `${FASTAPI_BASE_URL}/api/delete_pinecone_index_with_user_id_and_conversation_id`,
-        { data: { user_id, conversation_id } }
-      );
-      if (data?.success) {
-        return true;
-      }
-    } catch (error) {
-      console.log(error);
-      throw new Error("Something went wrong in delete_vectors_in_pinecone");
-    } finally {
-      setVectorDeleteSignal(false);
-    }
-  };
-
-  const delete_vectors_in_pinecone_with_userid = async (
-    user_id: string,
-    conversation_id: string
-  ) => {
-    try {
-      setVectorDeleteSignal(true);
-      const { data } = await axios.delete(
-        `${FASTAPI_BASE_URL}/api/delete_pinecone_index_with_user_id`,
         { data: { user_id, conversation_id } }
       );
       if (data?.success) {
@@ -246,7 +141,7 @@ export default function Analyze({
           query: content,
           user_id: String(user.id),
           conversation_id: String(ActiveConversation.id),
-          api_configured: user.api_configured ? "true" : "false",
+          api_configured: "false",
           email: user?.email,
           deep_think: localStorage.getItem(DeepThinkingMode) ? "true" : "false",
         }),
@@ -389,15 +284,11 @@ export default function Analyze({
         {/* Desktop Sidebar */}
         <div className="hidden w-72 shrink-0 lg:block">
           <Sidebar
-            ConfigAPiKeySignal={ConfigAPiKeySignal}
-            ConfigureAPIkey={ConfigureAPIkey}
             handleShowMoreConversationHistory={handleShowMoreConversationHistory}
             ConversationHistorySignal={ConversationHistorySignal}
             VectorDeleteSignal={VectorDeleteSignal}
             user={user}
-            apiKeys={apiKeys}
             conversations={ConversationHistory}
-            onApiKeyChange={handleApiKeyChange}
             onDeleteConversation={handleDeleteConversation}
             onLogout={handleLogout}
           />
@@ -413,15 +304,11 @@ export default function Analyze({
 
             <div className="relative h-full w-[85%] max-w-[320px] shadow-2xl">
               <Sidebar
-                ConfigAPiKeySignal={ConfigAPiKeySignal}
-                ConfigureAPIkey={ConfigureAPIkey}
                 handleShowMoreConversationHistory={handleShowMoreConversationHistory}
                 ConversationHistorySignal={ConversationHistorySignal}
                 VectorDeleteSignal={VectorDeleteSignal}
                 user={user}
-                apiKeys={apiKeys}
                 conversations={ConversationHistory}
-                onApiKeyChange={handleApiKeyChange}
                 onDeleteConversation={handleDeleteConversation}
                 onLogout={handleLogout}
                 onClose={() => setSidebarOpen(false)}
